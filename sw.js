@@ -1,4 +1,4 @@
-const CACHE = "multaqqin-site-v3";
+const CACHE = "multaqqin-site-v4";
 const SHELL = ["./", "index.html", "app.html", "meeting.html", "privacy.html", "i18n.js", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", (e) => {

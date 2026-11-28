@@ -234,7 +234,8 @@ window.I18N = {
     mode: "طريقة التمرير", modeAuto: "تلقائي", modeVoice: "يتبع صوتك",
     noteAuto: "النص ينزل بسرعة ثابتة تختارها.",
     noteVoice: "تكلّم والنص يمشي معك. إذا وقفت يوقف. يحتاج إذن المايكروفون والإنترنت.",
-    noteVoiceNo: "متصفحك ما يدعم متابعة الصوت. جرّب Chrome على أندرويد واللابتوب، أو Safari على آيفون.",
+    noteVoiceNo: "متصفحك ما يسمح باستخدام المايكروفون، فمتابعة الصوت ما تشتغل فيه.",
+    noteLevel: "تكلّم والنص يمشي بالسرعة اللي تختارها، وإذا سكتّ يوقف. يحتاج إذن المايكروفون.",
     useTarget: "حدد مدة القراءة", countdown: "عدّ تنازلي قبل البدء",
     minutes: "دقيقة", seconds: "ثانية",
     words: "{n} كلمة", lessMin: "أقل من دقيقة", aboutMin: "حوالي {n} دقيقة",
@@ -245,6 +246,7 @@ window.I18N = {
     start: "ابدأ القراءة",
     hintAuto: "أثناء القراءة: اضغط على الشاشة للإيقاف والتشغيل، واسحب لتحريك النص.",
     hintVoice: "أثناء القراءة: اضغط على الشاشة لإيقاف الاستماع أو تشغيله، واسحب إذا تبي ترجع.",
+    hintLevel: "أثناء القراءة: اضغط على الشاشة لإيقاف الاستماع أو تشغيله، واسحب لتحريك النص.",
     reader: "شاشة القراءة", close: "إغلاق", restart: "من البداية",
     smaller: "تصغير الخط", bigger: "تكبير الخط", aMinus: "أ−", aPlus: "أ+", slower: "أبطأ", faster: "أسرع",
     pause: "إيقاف", play: "تشغيل", done: "انتهى", listen: "استمع", stopListen: "وقّف",
@@ -260,7 +262,8 @@ window.I18N = {
     mode: "Scrolling", modeAuto: "Automatic", modeVoice: "Follows your voice",
     noteAuto: "The text scrolls at a steady speed you choose.",
     noteVoice: "Speak and the text moves with you. Stop and it waits. Needs microphone permission and internet.",
-    noteVoiceNo: "Your browser doesn't support voice following. Try Chrome on Android or a laptop, or Safari on iPhone.",
+    noteVoiceNo: "Your browser doesn't allow microphone access, so voice following can't work here.",
+    noteLevel: "Speak and the text moves at the speed you choose. Go quiet and it waits. Needs microphone permission.",
     useTarget: "Set a reading time", countdown: "Countdown before start",
     minutes: "min", seconds: "sec",
     words: "{n} words", lessMin: "under a minute", aboutMin: "about {n} min",
@@ -271,6 +274,7 @@ window.I18N = {
     start: "Start reading",
     hintAuto: "While reading: tap the screen to pause or resume, and drag to move the text.",
     hintVoice: "While reading: tap the screen to stop or resume listening, and drag to go back.",
+    hintLevel: "While reading: tap the screen to stop or resume listening, and drag to move the text.",
     reader: "Reading screen", close: "Close", restart: "Restart",
     smaller: "Smaller text", bigger: "Bigger text", aMinus: "A−", aPlus: "A+", slower: "Slower", faster: "Faster",
     pause: "Pause", play: "Play", done: "Done", listen: "Listen", stopListen: "Stop",
@@ -317,14 +321,22 @@ window.TEMPLATES = {
   function save(){ try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
   function isSample(){ return st.text === SAMPLES.ar || st.text === SAMPLES.en; }
 
+  // Voice following: word matching where speech recognition exists (Chrome, Safari),
+  // otherwise a microphone-level fallback that scrolls while you talk (Chrome on iPhone, Firefox...).
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR && st.mode === "voice") st.mode = "auto";
+  var AC = window.AudioContext || window.webkitAudioContext;
+  var CAN_LEVEL = !!(AC && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  var srBroken = false;
+  try { srBroken = sessionStorage.getItem("mulaqqin-sr-broken") === "1"; } catch (e) {}
+  function useWords(){ return !!SR && !srBroken; }
+  function hasVoice(){ return useWords() || CAN_LEVEL; }
+  if (!hasVoice() && st.mode === "voice") st.mode = "auto";
 
   var text=$("text"), size=$("size"), speed=$("speed"), countdown=$("countdown"), useTarget=$("useTarget"), tMin=$("tMin"), tSec=$("tSec"), tpl=$("tpl");
   var prompter=$("prompter"), stage=$("stage"), inner=$("inner"), copy=$("copy"), guide=$("guide");
   var prog=$("prog"), count=$("count"), playBtn=$("play"), lvl=$("lvl"), clock=$("clock"), mic=$("mic");
   var modeRadios = document.querySelectorAll('input[name="mode"]');
-  if (!SR) $("modeVoice").disabled = true;
+  if (!hasVoice()) $("modeVoice").disabled = true;
 
   function wordCount(){ return st.text.trim() ? st.text.trim().split(/\s+/).length : 0; }
 
@@ -351,10 +363,11 @@ window.TEMPLATES = {
 
     var voice = st.mode === "voice";
     Array.prototype.forEach.call(modeRadios, function(r){ r.checked = r.value === st.mode; });
-    $("modeNote").textContent = !SR ? t("noteVoiceNo") : (voice ? t("noteVoice") : t("noteAuto"));
+    var words = useWords();
+    $("modeNote").textContent = voice ? t(words ? "noteVoice" : "noteLevel") : (hasVoice() ? t("noteAuto") : t("noteVoiceNo"));
     $("targetBox").hidden = !st.useTarget;
-    $("speedRow").hidden = voice || st.useTarget;
-    $("hint").textContent = voice ? t("hintVoice") : t("hintAuto");
+    $("speedRow").hidden = (voice && words) || st.useTarget;
+    $("hint").textContent = voice ? t(words ? "hintVoice" : "hintLevel") : t("hintAuto");
 
     var note = $("targetNote");
     note.classList.remove("warn");
@@ -397,7 +410,7 @@ window.TEMPLATES = {
 
   /* ---------- reading engine ---------- */
   var pos = 0, maxPos = 0, running = false, last = 0, raf = 0, cdToken = 0, wake = null;
-  var elapsed = 0, shownSec = -1, voiceMode = false, vTarget = 0;
+  var elapsed = 0, shownSec = -1, voiceMode = false, levelMode = false, vTarget = 0;
   var words = [], norms = [], cur = 0;
 
   function guideTop(){ return Math.round(stage.clientHeight * 0.38); }
@@ -422,7 +435,7 @@ window.TEMPLATES = {
     inner.style.paddingBottom = Math.round(h * 0.7) + "px";
     maxPos = Math.max(0, inner.offsetHeight - h * 0.85);
     if (pos > maxPos) pos = maxPos;
-    if (voiceMode) followWord();
+    if (voiceMode && !levelMode) followWord();
     updateButtons();
     apply();
   }
@@ -430,7 +443,7 @@ window.TEMPLATES = {
     if (prompter.hidden) return;
     if (voiceMode) playBtn.textContent = running ? t("stopListen") : t("listen");
     else playBtn.textContent = running ? t("pause") : (pos >= maxPos && maxPos > 0 ? t("done") : t("play"));
-    $("lvlBox").hidden = voiceMode && !st.useTarget;
+    $("lvlBox").hidden = voiceMode && !levelMode && !st.useTarget;
     lvl.textContent = st.useTarget ? clockStr(st.target) : st.speed;
     shownSec = -1; updateClock();
   }
@@ -447,11 +460,12 @@ window.TEMPLATES = {
   function loop(now){
     var dt = Math.min(0.05, (now - last) / 1000); last = now;
     if (running) elapsed += dt;
-    if (!voiceMode && running) {
+    var talking = levelMode && running && speaking(now);
+    if ((!voiceMode && running) || (talking && !dragging)) {
       pos += autoRate() * dt;
       if (pos >= maxPos) { pos = maxPos; setRunning(false); }
     }
-    if (voiceMode && !dragging) {
+    if (voiceMode && !levelMode && !dragging) {
       var d = vTarget - pos;
       if (Math.abs(d) > 0.5) pos += d * Math.min(1, dt * 5);
     }
@@ -465,7 +479,8 @@ window.TEMPLATES = {
   }
   function toggle(){
     if (cdToken) return;
-    if (!voiceMode && !running && pos >= maxPos && maxPos > 0) { pos = 0; elapsed = 0; apply(); }
+    prepAudio();
+    if ((!voiceMode || levelMode) && !running && pos >= maxPos && maxPos > 0) { pos = 0; elapsed = 0; apply(); }
     setRunning(!running);
   }
   function runCountdown(done){
@@ -562,7 +577,62 @@ window.TEMPLATES = {
   /* ---------- speech recognition ---------- */
   var rec = null, wantListen = false;
   function setMic(key, live){ mic.hidden = !voiceMode; mic.textContent = t(key); mic.classList.toggle("live", !!live); }
+  /* ---------- microphone level (fallback when speech recognition is missing) ---------- */
+  var ac = null, stream = null, an = null, buf = null, levelReq = 0, lastVoice = -1e9, noise = 0.01;
+  function prepAudio(){
+    // must run inside a tap so iPhone allows audio to start
+    if (!levelMode || !AC) return;
+    try { if (!ac) ac = new AC(); if (ac.state === "suspended") ac.resume(); } catch (e) {}
+  }
+  function startLevel(){
+    wantListen = true;
+    if (stream) { prepAudio(); setMic("micOn", true); return; }
+    var token = ++levelReq;
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }).then(function(s){
+      if (token !== levelReq || prompter.hidden) { s.getTracks().forEach(function(x){ x.stop(); }); return; }
+      stream = s; prepAudio();
+      if (!ac) { setMic("micErr"); return; }
+      an = ac.createAnalyser(); an.fftSize = 1024; buf = new Uint8Array(an.fftSize);
+      ac.createMediaStreamSource(s).connect(an);
+      noise = 0.01; lastVoice = -1e9;
+      if (wantListen) setMic("micOn", true); else setMic("micOff");
+    }, function(err){
+      wantListen = false; running = false;
+      setMic(err && (err.name === "NotAllowedError" || err.name === "SecurityError") ? "micDenied" : "micErr");
+      updateButtons();
+    });
+  }
+  function stopLevel(){ wantListen = false; if (voiceMode) setMic("micOff"); }
+  function releaseLevel(){
+    levelReq++;
+    if (stream) { stream.getTracks().forEach(function(x){ x.stop(); }); stream = null; }
+    an = null; buf = null;
+  }
+  function speaking(now){
+    if (!an) return false;
+    an.getByteTimeDomainData(buf);
+    var sum = 0;
+    for (var i = 0; i < buf.length; i++) { var v = (buf[i] - 128) / 128; sum += v * v; }
+    var rms = Math.sqrt(sum / buf.length);
+    // follow the room's background noise slowly, jump down quickly
+    noise = rms < noise ? noise + (rms - noise) * 0.2 : noise + (rms - noise) * 0.003;
+    if (rms > Math.max(0.02, noise * 2.2)) lastVoice = now;
+    return now - lastVoice < 700; // keep moving through short pauses between words
+  }
+  function switchToLevel(){
+    // speech recognition exists but can't be used here (e.g. Safari with Siri off)
+    srBroken = true;
+    try { sessionStorage.setItem("mulaqqin-sr-broken", "1"); } catch (e) {}
+    if (rec) { rec.onend = null; rec.onerror = null; try { rec.abort(); } catch (e) {} rec = null; }
+    if (!CAN_LEVEL) { wantListen = false; running = false; setMic("micErr"); updateButtons(); refresh(); return; }
+    var go = wantListen;
+    levelMode = true; prompter.classList.remove("voice");
+    refresh(); updateButtons();
+    if (go) startLevel(); else setMic("micOff");
+  }
+
   function startListening(){
+    if (levelMode) { startLevel(); return; }
     if (!SR) return;
     wantListen = true;
     if (rec) { try { rec.start(); } catch (e) {} return; }
@@ -579,7 +649,8 @@ window.TEMPLATES = {
       matchSpoken(spoken);
     };
     rec.onerror = function(e){
-      if (e.error === "not-allowed" || e.error === "service-not-allowed") { wantListen = false; running = false; setMic("micDenied"); updateButtons(); }
+      if (e.error === "service-not-allowed" || e.error === "language-not-supported" || e.error === "network") { switchToLevel(); return; }
+      if (e.error === "not-allowed") { wantListen = false; running = false; setMic("micDenied"); updateButtons(); }
       else if (e.error !== "no-speech" && e.error !== "aborted") setMic("micErr");
     };
     rec.onend = function(){
@@ -589,6 +660,7 @@ window.TEMPLATES = {
     try { rec.start(); } catch (e) {}
   }
   function stopListening(){
+    if (levelMode) { stopLevel(); return; }
     wantListen = false;
     if (rec) { try { rec.stop(); } catch (e) {} }
     if (voiceMode) setMic("micOff");
@@ -596,8 +668,10 @@ window.TEMPLATES = {
 
   /* ---------- open / close ---------- */
   function open(){
-    voiceMode = st.mode === "voice" && !!SR;
-    prompter.classList.toggle("voice", voiceMode);
+    voiceMode = st.mode === "voice" && hasVoice();
+    levelMode = voiceMode && !useWords();
+    prompter.classList.toggle("voice", voiceMode && !levelMode);
+    prepAudio();
     buildCopy();
     prompter.hidden = false;
     document.body.style.overflow = "hidden";
@@ -612,6 +686,7 @@ window.TEMPLATES = {
   function close(){
     cdToken++; count.hidden = true; setRunning(false); stopListening();
     if (rec) { rec.onend = null; try { rec.abort(); } catch (e) {} rec = null; }
+    releaseLevel();
     cancelAnimationFrame(raf);
     prompter.hidden = true; document.body.style.overflow = ""; unlock();
   }
@@ -637,7 +712,7 @@ window.TEMPLATES = {
   function setSize(v){
     var ratio = pos / Math.max(1, st.size);
     st.size = Math.max(28, Math.min(120, v)); size.value = st.size; $("sizeV").textContent = st.size; save();
-    layout(); pos = Math.min(maxPos, ratio * st.size); if (voiceMode) followWord(); apply();
+    layout(); pos = Math.min(maxPos, ratio * st.size); if (voiceMode && !levelMode) followWord(); apply();
   }
   $("slower").addEventListener("click", function(){ setSpeed(-1); });
   $("faster").addEventListener("click", function(){ setSpeed(1); });
@@ -664,13 +739,13 @@ window.TEMPLATES = {
   });
   stage.addEventListener("pointerup", function(){
     if (down && !moved) toggle();
-    if (moved && voiceMode) nearestWord();
+    if (moved && voiceMode && !levelMode) nearestWord();
     down = false; dragging = false;
   });
   stage.addEventListener("pointercancel", function(){ down = false; dragging = false; });
   stage.addEventListener("wheel", function(e){
     e.preventDefault(); pos = Math.max(0, Math.min(maxPos, pos + e.deltaY)); apply();
-    if (voiceMode) nearestWord();
+    if (voiceMode && !levelMode) nearestWord();
   }, { passive: false });
 
   document.addEventListener("keydown", function(e){

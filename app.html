@@ -15,10 +15,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap">
 <style>
-/* Layout: editor page with sticky start button; full-screen reading view with a fixed guide band at 38% height and auto-scrolling text. */
+/* Layout: editor page with sticky start button; full-screen reading view with a fixed guide band at 38% height.
+   Text scrolls automatically, on a time target, or by following the speaker's voice. */
 :root{
   --bg:#f3f4f1; --fg:#17201c; --muted:#56635d; --surface:#ffffff; --line:#d3d9d4;
-  --accent:#0b7a5a; --accent-fg:#ffffff;
+  --accent:#0b7a5a; --accent-fg:#ffffff; --warn:#a15c00;
   --pt-bg:#050807; --pt-fg:#f5f7f4; --pt-guide:#e8b73a; --pt-guide-fg:#1a1403;
   --pt-ui:#141b17; --pt-ui-fg:#e8ede9; --pt-line:#2b3832;
   --font:'Tajawal',system-ui,'Segoe UI',Tahoma,sans-serif;
@@ -26,12 +27,12 @@
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --bg:#0f1512; --fg:#e8ede9; --muted:#93a19a; --surface:#17201b; --line:#2a3630;
-    --accent:#3ccf9b; --accent-fg:#04140d; color-scheme:dark;
+    --accent:#3ccf9b; --accent-fg:#04140d; --warn:#f0b35a; color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
   --bg:#0f1512; --fg:#e8ede9; --muted:#93a19a; --surface:#17201b; --line:#2a3630;
-  --accent:#3ccf9b; --accent-fg:#04140d; color-scheme:dark;
+  --accent:#3ccf9b; --accent-fg:#04140d; --warn:#f0b35a; color-scheme:dark;
 }
 *{box-sizing:border-box}
 body{
@@ -41,23 +42,47 @@ body{
   padding-block:0;
 }
 .editor{max-width:720px; margin:0 auto; padding-top:20px}
+.head{display:flex; align-items:center; justify-content:space-between; gap:12px}
+.head a.home{color:inherit; text-decoration:none}
 h1{font-size:30px; font-weight:800; margin:0 0 4px; letter-spacing:0}
+.langbtn{min-height:40px; padding:0 14px; border-radius:10px; border:1px solid var(--line); background:var(--surface); color:var(--fg); font:700 15px var(--font); cursor:pointer}
 .sub{margin:0 0 18px; color:var(--muted); text-wrap:balance}
-label.cap{display:block; font-weight:700; margin-bottom:6px}
+.texthead{display:flex; align-items:end; justify-content:space-between; gap:12px; margin-bottom:6px; flex-wrap:wrap}
+label.cap{display:block; font-weight:700}
+select{
+  min-height:40px; padding:0 10px; border-radius:10px; border:1px solid var(--line);
+  background:var(--surface); color:var(--fg); font:500 15px var(--font); max-width:100%;
+}
 textarea{
   width:100%; height:300px; min-height:160px; resize:vertical; padding:14px;
   font-family:var(--font); font-size:18px; line-height:1.8; color:var(--fg);
   background:var(--surface); border:1px solid var(--line); border-radius:10px;
 }
-textarea:focus-visible, button:focus-visible, input:focus-visible{outline:3px solid var(--accent); outline-offset:2px}
+textarea:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible{outline:3px solid var(--accent); outline-offset:2px}
 .meta{display:flex; justify-content:space-between; gap:12px; margin:8px 0 18px; color:var(--muted); font-size:14px}
-.settings{display:grid; gap:14px; padding:16px; background:var(--surface); border:1px solid var(--line); border-radius:10px}
+.settings{display:grid; gap:16px; padding:16px; background:var(--surface); border:1px solid var(--line); border-radius:10px}
 .row{display:grid; grid-template-columns:5.5rem minmax(0,1fr) 3.2rem; align-items:center; gap:12px}
 .row .val{text-align:end; font-variant-numeric:tabular-nums; font-weight:700}
 .row input[type=range]{width:100%; accent-color:var(--accent); min-width:0}
+.field{display:grid; gap:8px}
+.flabel{font-weight:700}
+.seg{display:grid; grid-template-columns:1fr 1fr; gap:0; border:1px solid var(--line); border-radius:10px; overflow:hidden}
+.seg label{display:flex; align-items:center; justify-content:center; min-height:44px; padding:0 10px; cursor:pointer; font-weight:700; text-align:center}
+.seg input{position:absolute; opacity:0; pointer-events:none}
+.seg label:has(input:checked){background:var(--accent); color:var(--accent-fg)}
+.seg label:has(input:disabled){opacity:.45; cursor:not-allowed}
+.seg label:has(input:focus-visible){outline:3px solid var(--accent); outline-offset:-3px}
+.note{margin:0; font-size:14px; color:var(--muted)}
+.note.warn{color:var(--warn)}
 .checks{display:flex; flex-wrap:wrap; gap:10px 24px}
 .checks label{display:flex; align-items:center; gap:8px; cursor:pointer}
 .checks input{width:20px; height:20px; accent-color:var(--accent)}
+.target{display:grid; gap:8px; padding:12px; border:1px dashed var(--line); border-radius:10px}
+.target .inputs{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+.target input[type=number]{
+  width:4.6rem; min-height:44px; padding:0 8px; border-radius:10px; border:1px solid var(--line);
+  background:var(--bg); color:var(--fg); font:700 18px var(--font); text-align:center; font-variant-numeric:tabular-nums;
+}
 .dock{position:sticky; bottom:0; padding-block:14px; margin-top:16px; background:linear-gradient(to top, var(--bg) 70%, transparent)}
 .start{
   width:100%; min-height:56px; border:0; border-radius:12px; cursor:pointer;
@@ -69,7 +94,6 @@ textarea:focus-visible, button:focus-visible, input:focus-visible{outline:3px so
 .prompter{position:fixed; inset:0; z-index:50; background:var(--pt-bg); color:var(--pt-fg); overflow:hidden}
 .stage{position:absolute; inset:0; overflow:hidden; touch-action:none; cursor:grab; user-select:none; -webkit-user-select:none}
 .flip{position:absolute; inset:0}
-.flip.mirror{transform:scaleX(-1)}
 .inner{
   padding-left:max(20px, env(safe-area-inset-left, 0px)); padding-right:max(20px, env(safe-area-inset-right, 0px));
   will-change:transform;
@@ -78,12 +102,25 @@ textarea:focus-visible, button:focus-visible, input:focus-visible{outline:3px so
   margin:0 auto; max-width:1100px; white-space:pre-wrap; overflow-wrap:anywhere;
   font-size:var(--size); line-height:1.7; font-weight:700;
 }
+.copy .w{transition:opacity .25s}
+.voice .copy .w.read{opacity:.4}
+.voice .copy .w.now{color:var(--pt-guide)}
 .guide{
   position:absolute; inset-inline:0; pointer-events:none;
   background:color-mix(in srgb, var(--pt-guide) 9%, transparent);
   border-block:1px solid color-mix(in srgb, var(--pt-guide) 45%, transparent);
 }
 .prog{position:absolute; top:env(safe-area-inset-top, 0px); inset-inline-start:0; height:3px; width:0; background:var(--pt-guide); pointer-events:none}
+.hud{
+  position:absolute; top:calc(10px + env(safe-area-inset-top, 0px)); inset-inline-end:max(12px, env(safe-area-inset-right, 0px));
+  display:flex; gap:8px; pointer-events:none; flex-wrap:wrap; justify-content:end;
+}
+.pill{
+  padding:4px 12px; border-radius:999px; background:color-mix(in srgb, var(--pt-ui) 88%, transparent);
+  border:1px solid var(--pt-line); color:var(--pt-ui-fg); font:700 15px var(--font); font-variant-numeric:tabular-nums;
+}
+.pill.late{color:#ff9a7a; border-color:#6b3a2c}
+.pill.live{color:var(--pt-guide); border-color:color-mix(in srgb, var(--pt-guide) 50%, transparent)}
 .count{
   position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
   font-size:min(40vw, 240px); font-weight:800; color:var(--pt-guide); pointer-events:none;
@@ -102,10 +139,9 @@ textarea:focus-visible, button:focus-visible, input:focus-visible{outline:3px so
 }
 .bar .play{background:var(--pt-guide); color:var(--pt-guide-fg); border-color:transparent; min-width:96px; font-weight:800}
 .bar .lvl{display:flex; align-items:center; gap:6px; color:var(--pt-ui-fg); font-weight:700; font-variant-numeric:tabular-nums}
-.bar .lvl span{min-width:2.4em; text-align:center}
-@media (prefers-reduced-motion: reduce){ *{scroll-behavior:auto} }
+.bar .lvl span{min-width:2.8em; text-align:center}
+@media (prefers-reduced-motion: reduce){ *{scroll-behavior:auto} .copy .w{transition:none} }
 </style>
-
 
 <style>
 html{background:#050807}
@@ -115,84 +151,263 @@ body{margin:0}
 </style>
 </head>
 <body>
-<div dir="rtl" lang="ar">
+<div>
   <main class="editor" id="editor">
-    <h1>ملقّن</h1>
-    <p class="sub">الصق النص، اضغط ابدأ، وينزل من نفسه مثل شريط الأخبار.</p>
+    <div class="head">
+      <h1><a class="home" href="index.html" data-i18n="name">ملقّن</a></h1>
+      <button type="button" class="langbtn" data-lang-toggle>English</button>
+    </div>
+    <p class="sub" data-i18n="sub">الصق النص، اضغط ابدأ، وينزل من نفسه مثل شريط الأخبار.</p>
 
-    <label class="cap" for="text">النص</label>
-    <textarea id="text" spellcheck="false" placeholder="اكتب أو الصق النص هنا"></textarea>
+    <div class="texthead">
+      <label class="cap" for="text" data-i18n="textLabel">النص</label>
+      <select id="tpl" data-i18n-aria="tplAria" aria-label="قوالب جاهزة"></select>
+    </div>
+    <textarea id="text" spellcheck="false" dir="auto" data-i18n-ph="textPh" placeholder="اكتب أو الصق النص هنا"></textarea>
     <div class="meta"><span id="words"></span><span id="mins"></span></div>
 
-    <section class="settings" aria-label="الإعدادات">
-      <div class="row"><label for="size">حجم الخط</label><input id="size" type="range" min="28" max="120" step="2"><span class="val" id="sizeV"></span></div>
-      <div class="row"><label for="speed">السرعة</label><input id="speed" type="range" min="1" max="12" step="1"><span class="val" id="speedV"></span></div>
+    <section class="settings" data-i18n-aria="settings" aria-label="الإعدادات">
+      <div class="row"><label for="size" data-i18n="size">حجم الخط</label><input id="size" type="range" min="28" max="120" step="2"><span class="val" id="sizeV"></span></div>
+
+      <div class="field">
+        <span class="flabel" id="modeL" data-i18n="mode">طريقة التمرير</span>
+        <div class="seg" role="radiogroup" aria-labelledby="modeL">
+          <label><input type="radio" name="mode" value="auto"><span data-i18n="modeAuto">تلقائي</span></label>
+          <label><input type="radio" name="mode" value="voice" id="modeVoice"><span data-i18n="modeVoice">يتبع صوتك</span></label>
+        </div>
+        <p class="note" id="modeNote"></p>
+      </div>
+
+      <div class="row" id="speedRow"><label for="speed" data-i18n="speed">السرعة</label><input id="speed" type="range" min="1" max="12" step="1"><span class="val" id="speedV"></span></div>
+
       <div class="checks">
-        <label><input id="countdown" type="checkbox"> عدّ تنازلي قبل البدء</label>
-        <label><input id="mirror" type="checkbox"> عكس النص (للزجاج العاكس)</label>
+        <label><input id="useTarget" type="checkbox"> <span data-i18n="useTarget">حدد مدة القراءة</span></label>
+        <label><input id="countdown" type="checkbox"> <span data-i18n="countdown">عدّ تنازلي قبل البدء</span></label>
+      </div>
+
+      <div class="target" id="targetBox" hidden>
+        <div class="inputs">
+          <input id="tMin" type="number" min="0" max="120" step="1" inputmode="numeric" data-i18n-aria="minutes" aria-label="دقائق">
+          <span data-i18n="minutes">دقيقة</span>
+          <input id="tSec" type="number" min="0" max="59" step="5" inputmode="numeric" data-i18n-aria="seconds" aria-label="ثواني">
+          <span data-i18n="seconds">ثانية</span>
+        </div>
+        <p class="note" id="targetNote"></p>
       </div>
     </section>
 
     <div class="dock">
-      <button class="start" id="start" type="button">ابدأ القراءة</button>
-      <p class="hint">أثناء القراءة: اضغط على الشاشة للإيقاف والتشغيل، واسحب لتحريك النص.</p>
+      <button class="start" id="start" type="button" data-i18n="start">ابدأ القراءة</button>
+      <p class="hint" id="hint"></p>
     </div>
   </main>
 
-  <section class="prompter" id="prompter" hidden aria-label="شاشة القراءة">
+  <section class="prompter" id="prompter" hidden data-i18n-aria="reader" aria-label="شاشة القراءة">
     <div class="stage" id="stage">
       <div class="flip" id="flip">
         <div class="guide" id="guide"></div>
-        <div class="inner" id="inner"><div class="copy" id="copy"></div></div>
+        <div class="inner" id="inner"><div class="copy" id="copy" dir="auto"></div></div>
       </div>
     </div>
     <div class="prog" id="prog"></div>
+    <div class="hud"><span class="pill" id="mic" hidden></span><span class="pill" id="clock"></span></div>
     <div class="count" id="count" hidden></div>
     <div class="bar" id="bar">
-      <button type="button" id="close">إغلاق</button>
-      <button type="button" id="restart">من البداية</button>
-      <button type="button" id="smaller" aria-label="تصغير الخط">أ−</button>
-      <button type="button" id="bigger" aria-label="تكبير الخط">أ+</button>
-      <div class="lvl"><button type="button" id="slower" aria-label="أبطأ">−</button><span id="lvl"></span><button type="button" id="faster" aria-label="أسرع">+</button></div>
-      <button type="button" class="play" id="play">إيقاف</button>
+      <button type="button" id="close" data-i18n="close">إغلاق</button>
+      <button type="button" id="restart" data-i18n="restart">من البداية</button>
+      <button type="button" id="smaller" data-i18n-aria="smaller" aria-label="تصغير الخط" data-i18n="aMinus">أ−</button>
+      <button type="button" id="bigger" data-i18n-aria="bigger" aria-label="تكبير الخط" data-i18n="aPlus">أ+</button>
+      <div class="lvl" id="lvlBox"><button type="button" id="slower" data-i18n-aria="slower" aria-label="أبطأ">−</button><span id="lvl"></span><button type="button" id="faster" data-i18n-aria="faster" aria-label="أسرع">+</button></div>
+      <button type="button" class="play" id="play"></button>
     </div>
   </section>
 </div>
 
 <script>
+window.I18N = {
+  ar: {
+    _title: "ملقّن", name: "ملقّن",
+    sub: "الصق النص، اضغط ابدأ، وينزل من نفسه مثل شريط الأخبار.",
+    textLabel: "النص", textPh: "اكتب أو الصق النص هنا", tplAria: "قوالب جاهزة", tplFirst: "قوالب جاهزة…",
+    tplConfirm: "بيستبدل القالب النص الحالي. تكمل؟",
+    settings: "الإعدادات", size: "حجم الخط", speed: "السرعة",
+    mode: "طريقة التمرير", modeAuto: "تلقائي", modeVoice: "يتبع صوتك",
+    noteAuto: "النص ينزل بسرعة ثابتة تختارها.",
+    noteVoice: "تكلّم والنص يمشي معك. إذا وقفت يوقف. يحتاج إذن المايكروفون والإنترنت.",
+    noteVoiceNo: "متصفحك ما يدعم متابعة الصوت. جرّب Chrome على أندرويد واللابتوب، أو Safari على آيفون.",
+    useTarget: "حدد مدة القراءة", countdown: "عدّ تنازلي قبل البدء",
+    minutes: "دقيقة", seconds: "ثانية",
+    words: "{n} كلمة", lessMin: "أقل من دقيقة", aboutMin: "حوالي {n} دقيقة",
+    tAuto: "السرعة تنضبط لحالها عشان يخلص النص في {t}. تحتاج تقرأ {w} كلمة بالدقيقة: {j}.",
+    tVoice: "بيظهر لك عدّاد يقارن وقتك بالهدف {t}. تحتاج {w} كلمة بالدقيقة: {j}.",
+    tSlow: "هادئ ومريح", tOk: "سرعة طبيعية", tFast: "سريع، فكّر تختصر النص",
+    tNeed: "اكتب مدة أكبر من صفر.",
+    start: "ابدأ القراءة",
+    hintAuto: "أثناء القراءة: اضغط على الشاشة للإيقاف والتشغيل، واسحب لتحريك النص.",
+    hintVoice: "أثناء القراءة: اضغط على الشاشة لإيقاف الاستماع أو تشغيله، واسحب إذا تبي ترجع.",
+    reader: "شاشة القراءة", close: "إغلاق", restart: "من البداية",
+    smaller: "تصغير الخط", bigger: "تكبير الخط", aMinus: "أ−", aPlus: "أ+", slower: "أبطأ", faster: "أسرع",
+    pause: "إيقاف", play: "تشغيل", done: "انتهى", listen: "استمع", stopListen: "وقّف",
+    micOn: "يسمعك", micOff: "المايك متوقف", micDenied: "ما في إذن للمايك", micErr: "مشكلة في المايك",
+    empty: "اكتب نصاً أولاً.", late: "متأخر {t}"
+  },
+  en: {
+    _title: "Mulaqqin teleprompter", name: "Mulaqqin",
+    sub: "Paste your script, press start, and it scrolls by itself like a news ticker.",
+    textLabel: "Script", textPh: "Type or paste your script here", tplAria: "Ready-made templates", tplFirst: "Templates…",
+    tplConfirm: "The template will replace your current text. Continue?",
+    settings: "Settings", size: "Font size", speed: "Speed",
+    mode: "Scrolling", modeAuto: "Automatic", modeVoice: "Follows your voice",
+    noteAuto: "The text scrolls at a steady speed you choose.",
+    noteVoice: "Speak and the text moves with you. Stop and it waits. Needs microphone permission and internet.",
+    noteVoiceNo: "Your browser doesn't support voice following. Try Chrome on Android or a laptop, or Safari on iPhone.",
+    useTarget: "Set a reading time", countdown: "Countdown before start",
+    minutes: "min", seconds: "sec",
+    words: "{n} words", lessMin: "under a minute", aboutMin: "about {n} min",
+    tAuto: "Speed adjusts itself so the script ends in {t}. You'll read {w} words per minute: {j}.",
+    tVoice: "A timer will compare your time with the {t} target. That's {w} words per minute: {j}.",
+    tSlow: "calm and relaxed", tOk: "a natural pace", tFast: "fast, consider shortening the script",
+    tNeed: "Enter a time above zero.",
+    start: "Start reading",
+    hintAuto: "While reading: tap the screen to pause or resume, and drag to move the text.",
+    hintVoice: "While reading: tap the screen to stop or resume listening, and drag to go back.",
+    reader: "Reading screen", close: "Close", restart: "Restart",
+    smaller: "Smaller text", bigger: "Bigger text", aMinus: "A−", aPlus: "A+", slower: "Slower", faster: "Faster",
+    pause: "Pause", play: "Play", done: "Done", listen: "Listen", stopListen: "Stop",
+    micOn: "Listening", micOff: "Mic paused", micDenied: "Mic permission denied", micErr: "Microphone problem",
+    empty: "Type some text first.", late: "{t} over"
+  }
+};
+
+window.TEMPLATES = {
+  ar: [
+    { n: "افتتاحية عرض تقديمي", t: "السلام عليكم ورحمة الله وبركاته.\n\nأشكركم على وقتكم وحضوركم اليوم. اسمي [اسمك]، وبعرض عليكم [موضوع العرض].\n\nبنمشي في ثلاث نقاط: أولاً [النقطة الأولى]، ثانياً [النقطة الثانية]، وأخيراً [النقطة الثالثة].\n\nوفي النهاية بفتح المجال لأسئلتكم وملاحظاتكم.\n\nنبدأ على بركة الله." },
+    { n: "تعريف بنفسك في مقابلة", t: "شكراً على إتاحة الفرصة.\n\nاسمي [اسمك]، أدرس [التخصص] في [الجامعة]، وأنا في [السنة الدراسية].\n\nأهتم بمجال [المجال]، واشتغلت على [مشروع أو تجربة] وتعلمت منها [ما تعلمته].\n\nأبي أنضم لكم لأن [السبب]، وأعتقد أني أقدر أضيف [ما تقدمه].\n\nأتشرف بأي سؤال." },
+    { n: "تحديث في اجتماع Zoom", t: "مساء الخير للجميع.\n\nبعطيكم تحديث سريع عن [المشروع].\n\nخلصنا هالأسبوع من [ما تم إنجازه].\n\nنشتغل الحين على [العمل الحالي]، ومتوقع نخلصه [الموعد].\n\nعندنا تحدي واحد: [التحدي]، ونحتاج منكم [الطلب].\n\nهذا كل شي من جهتي، شكراً لكم." },
+    { n: "مقدمة فيديو تيك توك أو يوتيوب", t: "هلا والله!\n\nفي هالفيديو بعلمك [الموضوع] في أقل من دقيقة.\n\nأول شي: [الخطوة الأولى].\n\nثاني شي: [الخطوة الثانية].\n\nوآخر شي، وهو الأهم: [الخطوة الثالثة].\n\nإذا استفدت لا تنسى المتابعة، ونشوفك في الفيديو الجاي." },
+    { n: "بداية درس أو محاضرة", t: "السلام عليكم يا شباب، صباح الخير.\n\nدرسنا اليوم عن [عنوان الدرس].\n\nفي نهاية الحصة بتكون قادر على [الهدف الأول] و[الهدف الثاني].\n\nقبل نبدأ، خلونا نتذكر وش أخذنا المرة الماضية: [ملخص الدرس السابق].\n\nطيب، نبدأ." },
+    { n: "كلمة في مناسبة", t: "بسم الله الرحمن الرحيم.\n\nالحضور الكرام، السلام عليكم ورحمة الله وبركاته.\n\nيسعدني أكون معكم اليوم بمناسبة [المناسبة].\n\nأشكر [الأشخاص أو الجهة] على [السبب].\n\n[رسالتك الأساسية في جملتين].\n\nوفي الختام، أتمنى للجميع التوفيق، والسلام عليكم ورحمة الله وبركاته." }
+  ],
+  en: [
+    { n: "Presentation opening", t: "Good morning, everyone.\n\nThank you for being here. My name is [your name], and today I'll walk you through [topic].\n\nWe'll cover three points: first, [point one]; second, [point two]; and finally, [point three].\n\nAt the end, I'll leave time for your questions.\n\nLet's get started." },
+    { n: "Interview self-introduction", t: "Thank you for having me.\n\nMy name is [your name]. I study [major] at [university], and I'm in my [year] year.\n\nI'm interested in [field], and I worked on [project or experience], where I learned [what you learned].\n\nI'd like to join because [reason], and I believe I can bring [what you offer].\n\nI'm happy to answer any questions." },
+    { n: "Zoom meeting update", t: "Hi everyone.\n\nHere's a quick update on [project].\n\nThis week we finished [what was done].\n\nRight now we're working on [current work], and we expect to finish by [date].\n\nOne challenge: [challenge]. We need [request] from you.\n\nThat's all from me. Thank you." },
+    { n: "TikTok or YouTube intro", t: "Hey, what's up!\n\nIn this video I'll show you [topic] in under a minute.\n\nFirst: [step one].\n\nSecond: [step two].\n\nAnd the most important one: [step three].\n\nIf this helped, follow for more, and I'll see you in the next one." },
+    { n: "Lesson or lecture opening", t: "Good morning, everyone.\n\nToday's lesson is about [lesson title].\n\nBy the end of class, you'll be able to [goal one] and [goal two].\n\nBefore we start, let's recall what we covered last time: [quick recap].\n\nAlright, let's begin." },
+    { n: "Speech at an event", t: "Distinguished guests, good evening.\n\nIt's a pleasure to be with you today for [occasion].\n\nI'd like to thank [people or organization] for [reason].\n\n[Your main message in two sentences].\n\nIn closing, I wish you all success. Thank you." }
+  ]
+};
+</script>
+<script src="i18n.js"></script>
+
+<script>
 (function(){
-  var SAMPLE = "مرحباً بكم في هذه النشرة.\n\nهذا نص تجريبي لتجربة الملقّن. امسحه والصق نصك الخاص، ثم اضغط ابدأ القراءة.\n\nاضبط حجم الخط حتى يصير مريحاً لعينيك من مسافة القراءة، واضبط السرعة على قدر كلامك. إذا وقفت وسط النص اضغط على الشاشة فيتوقف، واضغط مرة ثانية ليكمل من نفس المكان.\n\nشكراً لكم على المتابعة.";
+  var t = L.t;
+  function fmt(s, o){ return s.replace(/\{(\w+)\}/g, function(_, k){ return k in o ? o[k] : ""; }); }
+  function $(id){ return document.getElementById(id); }
+  function clockStr(sec){ sec = Math.max(0, Math.round(sec)); var m = Math.floor(sec / 60), s = sec % 60; return m + ":" + (s < 10 ? "0" : "") + s; }
+
+  var SAMPLES = {
+    ar: "مرحباً بكم في هذه النشرة.\n\nهذا نص تجريبي لتجربة الملقّن. امسحه والصق نصك الخاص، ثم اضغط ابدأ القراءة.\n\nاضبط حجم الخط حتى يصير مريحاً لعينيك من مسافة القراءة، واضبط السرعة على قدر كلامك. إذا وقفت وسط النص اضغط على الشاشة فيتوقف، واضغط مرة ثانية ليكمل من نفس المكان.\n\nشكراً لكم على المتابعة.",
+    en: "Welcome to this broadcast.\n\nThis is sample text to try the teleprompter. Delete it, paste your own script, then press Start reading.\n\nAdjust the font size until it is comfortable from where you stand, and set the speed to match how you talk. If you stop in the middle, tap the screen to pause, and tap again to continue from the same spot.\n\nThank you for watching."
+  };
   var KEY = "teleprompter-settings-v1";
-  var st = { text: SAMPLE, size: 48, speed: 6, mirror: false, countdown: true };
+  var st = { text: SAMPLES[L.lang], size: 48, speed: 6, countdown: true, mode: "auto", useTarget: false, target: 120 };
   try { var saved = JSON.parse(localStorage.getItem(KEY) || "null"); if (saved && typeof saved === "object") { for (var k in st) if (k in saved) st[k] = saved[k]; } } catch (e) {}
   function save(){ try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
-  function $(id){ return document.getElementById(id); }
+  function isSample(){ return st.text === SAMPLES.ar || st.text === SAMPLES.en; }
 
-  var text=$("text"), size=$("size"), speed=$("speed"), mirror=$("mirror"), countdown=$("countdown");
-  var prompter=$("prompter"), stage=$("stage"), flip=$("flip"), inner=$("inner"), copy=$("copy"), guide=$("guide");
-  var prog=$("prog"), count=$("count"), playBtn=$("play"), lvl=$("lvl");
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR && st.mode === "voice") st.mode = "auto";
 
+  var text=$("text"), size=$("size"), speed=$("speed"), countdown=$("countdown"), useTarget=$("useTarget"), tMin=$("tMin"), tSec=$("tSec"), tpl=$("tpl");
+  var prompter=$("prompter"), stage=$("stage"), inner=$("inner"), copy=$("copy"), guide=$("guide");
+  var prog=$("prog"), count=$("count"), playBtn=$("play"), lvl=$("lvl"), clock=$("clock"), mic=$("mic");
+  var modeRadios = document.querySelectorAll('input[name="mode"]');
+  if (!SR) $("modeVoice").disabled = true;
+
+  function wordCount(){ return st.text.trim() ? st.text.trim().split(/\s+/).length : 0; }
+
+  function renderTemplates(){
+    var list = (window.TEMPLATES[L.lang] || []);
+    tpl.innerHTML = "";
+    var o = document.createElement("option"); o.value = ""; o.textContent = t("tplFirst"); tpl.appendChild(o);
+    list.forEach(function(x, i){ var op = document.createElement("option"); op.value = String(i); op.textContent = x.n; tpl.appendChild(op); });
+  }
+  tpl.addEventListener("change", function(){
+    var x = (window.TEMPLATES[L.lang] || [])[+tpl.value];
+    tpl.value = "";
+    if (!x) return;
+    if (st.text.trim() && !isSample() && st.text !== x.t && !window.confirm(t("tplConfirm"))) return;
+    st.text = x.t; text.value = st.text; save(); refresh();
+    text.focus();
+  });
+
+  function refresh(){
+    var w = wordCount();
+    $("words").textContent = fmt(t("words"), { n: w });
+    var m = w / 130;
+    $("mins").textContent = w === 0 ? "" : (m < 1 ? t("lessMin") : fmt(t("aboutMin"), { n: Math.round(m) }));
+
+    var voice = st.mode === "voice";
+    Array.prototype.forEach.call(modeRadios, function(r){ r.checked = r.value === st.mode; });
+    $("modeNote").textContent = !SR ? t("noteVoiceNo") : (voice ? t("noteVoice") : t("noteAuto"));
+    $("targetBox").hidden = !st.useTarget;
+    $("speedRow").hidden = voice || st.useTarget;
+    $("hint").textContent = voice ? t("hintVoice") : t("hintAuto");
+
+    var note = $("targetNote");
+    note.classList.remove("warn");
+    if (st.useTarget) {
+      if (st.target <= 0) { note.textContent = t("tNeed"); note.classList.add("warn"); }
+      else {
+        var wpm = Math.round(w / (st.target / 60));
+        var judge = wpm < 100 ? t("tSlow") : (wpm <= 165 ? t("tOk") : t("tFast"));
+        if (wpm > 165) note.classList.add("warn");
+        note.textContent = fmt(voice ? t("tVoice") : t("tAuto"), { t: clockStr(st.target), w: wpm, j: judge });
+      }
+    }
+  }
   function sync(){
     text.value = st.text; size.value = st.size; speed.value = st.speed;
-    mirror.checked = st.mirror; countdown.checked = st.countdown;
+    countdown.checked = st.countdown; useTarget.checked = st.useTarget;
+    tMin.value = Math.floor(st.target / 60); tSec.value = st.target % 60;
     $("sizeV").textContent = st.size; $("speedV").textContent = st.speed;
-    stats();
+    refresh();
   }
-  function stats(){
-    var w = st.text.trim() ? st.text.trim().split(/\s+/).length : 0;
-    $("words").textContent = w + " كلمة";
-    var m = w / 130;
-    $("mins").textContent = w === 0 ? "" : (m < 1 ? "أقل من دقيقة" : "حوالي " + Math.round(m) + " دقيقة");
-  }
-  text.addEventListener("input", function(){ st.text = text.value; stats(); save(); });
+  text.addEventListener("input", function(){ st.text = text.value; refresh(); save(); });
   size.addEventListener("input", function(){ st.size = +size.value; $("sizeV").textContent = st.size; save(); });
   speed.addEventListener("input", function(){ st.speed = +speed.value; $("speedV").textContent = st.speed; save(); });
-  mirror.addEventListener("change", function(){ st.mirror = mirror.checked; save(); });
   countdown.addEventListener("change", function(){ st.countdown = countdown.checked; save(); });
+  useTarget.addEventListener("change", function(){ st.useTarget = useTarget.checked; save(); refresh(); });
+  function readTarget(){
+    var m = Math.max(0, Math.min(120, parseInt(tMin.value, 10) || 0));
+    var s = Math.max(0, Math.min(59, parseInt(tSec.value, 10) || 0));
+    st.target = m * 60 + s; save(); refresh();
+  }
+  tMin.addEventListener("input", readTarget); tSec.addEventListener("input", readTarget);
+  Array.prototype.forEach.call(modeRadios, function(r){
+    r.addEventListener("change", function(){ if (r.checked) { st.mode = r.value; save(); refresh(); } });
+  });
+  document.addEventListener("langchange", function(){
+    renderTemplates();
+    if (isSample()) { st.text = SAMPLES[L.lang]; text.value = st.text; save(); }
+    refresh(); updateButtons();
+  });
 
-  var pos = 0, maxPos = 0, playing = false, last = 0, raf = 0, cdToken = 0, wake = null;
+  /* ---------- reading engine ---------- */
+  var pos = 0, maxPos = 0, running = false, last = 0, raf = 0, cdToken = 0, wake = null;
+  var elapsed = 0, shownSec = -1, voiceMode = false, vTarget = 0;
+  var words = [], norms = [], cur = 0;
 
-  function pxPerSec(){ return st.speed * st.size * 0.11; }
+  function guideTop(){ return Math.round(stage.clientHeight * 0.38); }
+  function autoRate(){
+    if (st.useTarget && st.target > 0) {
+      var left = Math.max(3, st.target - elapsed);
+      return Math.max(0, maxPos - pos) / left;
+    }
+    return st.speed * st.size * 0.11;
+  }
   function apply(){
     inner.style.transform = "translateY(" + (-pos) + "px)";
     prog.style.width = (maxPos > 0 ? Math.min(100, pos / maxPos * 100) : 0) + "%";
@@ -201,33 +416,57 @@ body{margin:0}
     var h = stage.clientHeight;
     var lh = st.size * 1.7;
     prompter.style.setProperty("--size", st.size + "px");
-    guide.style.top = Math.round(h * 0.38) + "px";
+    guide.style.top = guideTop() + "px";
     guide.style.height = Math.round(lh) + "px";
-    inner.style.paddingTop = Math.round(h * 0.38) + "px";
+    inner.style.paddingTop = guideTop() + "px";
     inner.style.paddingBottom = Math.round(h * 0.7) + "px";
     maxPos = Math.max(0, inner.offsetHeight - h * 0.85);
     if (pos > maxPos) pos = maxPos;
-    lvl.textContent = st.speed;
+    if (voiceMode) followWord();
+    updateButtons();
     apply();
   }
-  function setPlaying(on){
-    playing = on;
-    playBtn.textContent = on ? "إيقاف" : (pos >= maxPos && maxPos > 0 ? "انتهى" : "تشغيل");
-    cancelAnimationFrame(raf);
-    if (on) { last = performance.now(); raf = requestAnimationFrame(tick); }
+  function updateButtons(){
+    if (prompter.hidden) return;
+    if (voiceMode) playBtn.textContent = running ? t("stopListen") : t("listen");
+    else playBtn.textContent = running ? t("pause") : (pos >= maxPos && maxPos > 0 ? t("done") : t("play"));
+    $("lvlBox").hidden = voiceMode && !st.useTarget;
+    lvl.textContent = st.useTarget ? clockStr(st.target) : st.speed;
+    shownSec = -1; updateClock();
   }
-  function tick(t){
-    if (!playing) return;
-    var dt = Math.min(0.05, (t - last) / 1000); last = t;
-    pos += pxPerSec() * dt;
-    if (pos >= maxPos) { pos = maxPos; apply(); setPlaying(false); return; }
-    apply();
-    raf = requestAnimationFrame(tick);
+  function updateClock(){
+    var s = Math.floor(elapsed);
+    if (s === shownSec) return;
+    shownSec = s;
+    if (st.useTarget && st.target > 0) {
+      var over = elapsed - st.target;
+      clock.textContent = over > 0 ? fmt(t("late"), { t: clockStr(over) }) : clockStr(elapsed) + " / " + clockStr(st.target);
+      clock.classList.toggle("late", over > 0);
+    } else { clock.textContent = clockStr(elapsed); clock.classList.remove("late"); }
+  }
+  function loop(now){
+    var dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (running) elapsed += dt;
+    if (!voiceMode && running) {
+      pos += autoRate() * dt;
+      if (pos >= maxPos) { pos = maxPos; setRunning(false); }
+    }
+    if (voiceMode && !dragging) {
+      var d = vTarget - pos;
+      if (Math.abs(d) > 0.5) pos += d * Math.min(1, dt * 5);
+    }
+    apply(); updateClock();
+    raf = requestAnimationFrame(loop);
+  }
+  function setRunning(on){
+    running = on;
+    if (voiceMode) { if (on) startListening(); else stopListening(); }
+    updateButtons();
   }
   function toggle(){
     if (cdToken) return;
-    if (!playing && pos >= maxPos && maxPos > 0) { pos = 0; apply(); }
-    setPlaying(!playing);
+    if (!voiceMode && !running && pos >= maxPos && maxPos > 0) { pos = 0; elapsed = 0; apply(); }
+    setRunning(!running);
   }
   function runCountdown(done){
     var n = 3, token = ++cdToken;
@@ -246,38 +485,173 @@ body{margin:0}
   }
   function unlock(){ try { if (wake) { wake.release(); wake = null; } } catch (e) {} }
 
+  /* ---------- text with word spans (for voice following) ---------- */
+  function normalize(w){
+    return w.toLowerCase()
+      .replace(/[ً-ٰٟـ]/g, "")
+      .replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/ؤ/g, "و").replace(/ئ/g, "ي")
+      .replace(/[^\p{L}\p{N}]/gu, "");
+  }
+  function buildCopy(){
+    var body = st.text.trim() ? st.text : t("empty");
+    copy.textContent = "";
+    words = []; norms = []; cur = 0;
+    var parts = body.split(/(\s+)/), frag = document.createDocumentFragment();
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i];
+      if (!p) continue;
+      if (/^\s+$/.test(p)) { frag.appendChild(document.createTextNode(p)); continue; }
+      var sp = document.createElement("span"); sp.className = "w"; sp.textContent = p;
+      frag.appendChild(sp);
+      var n = normalize(p);
+      if (n) { words.push(sp); norms.push(n); }
+    }
+    copy.appendChild(frag);
+  }
+  function isArabic(s){ return /[؀-ۿ]/.test(s); }
+
+  function lev1(a, b){ // true when edit distance is at most 1
+    if (Math.abs(a.length - b.length) > 1) return false;
+    var i = 0, j = 0, e = 0;
+    while (i < a.length && j < b.length) {
+      if (a[i] === b[j]) { i++; j++; continue; }
+      if (++e > 1) return false;
+      if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; }
+    }
+    return e + (a.length - i) + (b.length - j) <= 1;
+  }
+  function same(a, b){
+    if (a === b) return true;
+    if (a.length >= 3 && b.length >= 3 && (a.indexOf(b) === 0 || b.indexOf(a) === 0)) return true;
+    if (a.length >= 4 && b.length >= 4 && lev1(a, b)) return true;
+    // Arabic "و" or "ال" attached on one side only
+    var sa = a.replace(/^(و|ف)?(ال)?/, ""), sb = b.replace(/^(و|ف)?(ال)?/, "");
+    return sa.length >= 3 && sa === sb;
+  }
+  function matchSpoken(spoken){
+    if (!spoken.length || !norms.length) return;
+    var tail = spoken.slice(-5);
+    var lo = Math.max(0, cur - 4), hi = Math.min(norms.length - 1, cur + 30);
+    var best = -1, bestScore = 0;
+    for (var j = lo; j <= hi; j++) {
+      var sc = 0;
+      for (var k = 0; k < tail.length && j - k >= 0; k++) {
+        if (same(tail[tail.length - 1 - k], norms[j - k])) sc++; else break;
+      }
+      if (sc === 0) continue;
+      var need = tail.length === 1 || sc === tail.length ? 1 : 2;
+      if (sc < need) continue;
+      if (sc === 1 && (j > cur + 3 || norms[j].length < 3)) continue; // single word: only accept nearby
+      var adj = sc - Math.abs(j - cur) * 0.02;
+      if (adj > bestScore) { bestScore = adj; best = j; }
+    }
+    if (best >= 0 && best + 1 > cur - 4) { cur = best + 1; mark(); followWord(); }
+  }
+  function mark(){
+    for (var i = 0; i < words.length; i++) {
+      words[i].classList.toggle("read", i < cur - 1);
+      words[i].classList.toggle("now", i === cur - 1);
+    }
+  }
+  function followWord(){
+    var w = words[Math.max(0, Math.min(words.length - 1, cur - 1))];
+    if (!w) { vTarget = 0; return; }
+    vTarget = Math.max(0, Math.min(maxPos, w.offsetTop - guideTop()));
+  }
+
+  /* ---------- speech recognition ---------- */
+  var rec = null, wantListen = false;
+  function setMic(key, live){ mic.hidden = !voiceMode; mic.textContent = t(key); mic.classList.toggle("live", !!live); }
+  function startListening(){
+    if (!SR) return;
+    wantListen = true;
+    if (rec) { try { rec.start(); } catch (e) {} return; }
+    rec = new SR();
+    rec.lang = isArabic(st.text) ? "ar-SA" : "en-US";
+    rec.continuous = true;
+    rec.interimResults = true;
+    rec.maxAlternatives = 1;
+    rec.onstart = function(){ setMic("micOn", true); };
+    rec.onresult = function(e){
+      var s = "";
+      for (var i = e.resultIndex; i < e.results.length; i++) s += " " + e.results[i][0].transcript;
+      var spoken = s.split(/\s+/).map(normalize).filter(Boolean);
+      matchSpoken(spoken);
+    };
+    rec.onerror = function(e){
+      if (e.error === "not-allowed" || e.error === "service-not-allowed") { wantListen = false; running = false; setMic("micDenied"); updateButtons(); }
+      else if (e.error !== "no-speech" && e.error !== "aborted") setMic("micErr");
+    };
+    rec.onend = function(){
+      if (wantListen && !prompter.hidden) { try { rec.start(); } catch (x) {} }
+      else setMic("micOff");
+    };
+    try { rec.start(); } catch (e) {}
+  }
+  function stopListening(){
+    wantListen = false;
+    if (rec) { try { rec.stop(); } catch (e) {} }
+    if (voiceMode) setMic("micOff");
+  }
+
+  /* ---------- open / close ---------- */
   function open(){
-    var body = st.text.trim() ? st.text : "اكتب نصاً أولاً.";
-    copy.textContent = body;
-    flip.classList.toggle("mirror", st.mirror);
+    voiceMode = st.mode === "voice" && !!SR;
+    prompter.classList.toggle("voice", voiceMode);
+    buildCopy();
     prompter.hidden = false;
     document.body.style.overflow = "hidden";
-    pos = 0; layout(); lock();
-    if (st.countdown) { setPlaying(false); runCountdown(function(){ setPlaying(true); }); }
-    else setPlaying(true);
+    pos = 0; vTarget = 0; elapsed = 0; running = false;
+    mic.hidden = !voiceMode;
+    if (voiceMode) setMic("micOff");
+    layout(); lock();
+    last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
+    if (st.countdown) runCountdown(function(){ setRunning(true); });
+    else setRunning(true);
   }
   function close(){
-    cdToken++; count.hidden = true; setPlaying(false);
+    cdToken++; count.hidden = true; setRunning(false); stopListening();
+    if (rec) { rec.onend = null; try { rec.abort(); } catch (e) {} rec = null; }
+    cancelAnimationFrame(raf);
     prompter.hidden = true; document.body.style.overflow = ""; unlock();
+  }
+  function restart(){
+    pos = 0; vTarget = 0; elapsed = 0; cur = 0; mark(); apply();
+    if (rec) { try { rec.abort(); } catch (e) {} } // fresh transcript
+    if (!running && !cdToken) setRunning(true);
   }
 
   $("start").addEventListener("click", open);
   $("close").addEventListener("click", close);
-  $("restart").addEventListener("click", function(){ pos = 0; apply(); if (!playing && !cdToken) setPlaying(true); });
+  $("restart").addEventListener("click", restart);
   $("play").addEventListener("click", toggle);
-  function setSpeed(v){ st.speed = Math.max(1, Math.min(12, v)); speed.value = st.speed; $("speedV").textContent = st.speed; lvl.textContent = st.speed; save(); }
+  function setSpeed(dir){
+    if (st.useTarget) {
+      st.target = Math.max(15, Math.min(7200, st.target - dir * 15)); // faster = less time
+      tMin.value = Math.floor(st.target / 60); tSec.value = st.target % 60;
+    } else {
+      st.speed = Math.max(1, Math.min(12, st.speed + dir)); speed.value = st.speed; $("speedV").textContent = st.speed;
+    }
+    save(); refresh(); updateButtons();
+  }
   function setSize(v){
     var ratio = pos / Math.max(1, st.size);
     st.size = Math.max(28, Math.min(120, v)); size.value = st.size; $("sizeV").textContent = st.size; save();
-    layout(); pos = Math.min(maxPos, ratio * st.size); apply();
+    layout(); pos = Math.min(maxPos, ratio * st.size); if (voiceMode) followWord(); apply();
   }
-  $("slower").addEventListener("click", function(){ setSpeed(st.speed - 1); });
-  $("faster").addEventListener("click", function(){ setSpeed(st.speed + 1); });
+  $("slower").addEventListener("click", function(){ setSpeed(-1); });
+  $("faster").addEventListener("click", function(){ setSpeed(1); });
   $("smaller").addEventListener("click", function(){ setSize(st.size - 6); });
   $("bigger").addEventListener("click", function(){ setSize(st.size + 6); });
 
   // tap to pause or resume, drag to move the text
-  var down = false, moved = false, y0 = 0, p0 = 0;
+  var down = false, moved = false, dragging = false, y0 = 0, p0 = 0;
+  function nearestWord(){
+    // after a drag in voice mode, continue matching from the word on the guide line
+    var target = pos + guideTop(), best = 0;
+    for (var i = 0; i < words.length; i++) { if (words[i].offsetTop <= target + 2) best = i; else break; }
+    cur = best; mark(); vTarget = pos;
+  }
   stage.addEventListener("pointerdown", function(e){
     down = true; moved = false; y0 = e.clientY; p0 = pos;
     try { stage.setPointerCapture(e.pointerId); } catch (x) {}
@@ -285,23 +659,34 @@ body{margin:0}
   stage.addEventListener("pointermove", function(e){
     if (!down) return;
     var dy = e.clientY - y0;
-    if (!moved && Math.abs(dy) > 8) moved = true;
+    if (!moved && Math.abs(dy) > 8) { moved = true; dragging = true; }
     if (moved) { pos = Math.max(0, Math.min(maxPos, p0 - dy)); apply(); }
   });
-  stage.addEventListener("pointerup", function(){ if (down && !moved) toggle(); down = false; });
-  stage.addEventListener("pointercancel", function(){ down = false; });
-  stage.addEventListener("wheel", function(e){ e.preventDefault(); pos = Math.max(0, Math.min(maxPos, pos + e.deltaY)); apply(); }, { passive: false });
+  stage.addEventListener("pointerup", function(){
+    if (down && !moved) toggle();
+    if (moved && voiceMode) nearestWord();
+    down = false; dragging = false;
+  });
+  stage.addEventListener("pointercancel", function(){ down = false; dragging = false; });
+  stage.addEventListener("wheel", function(e){
+    e.preventDefault(); pos = Math.max(0, Math.min(maxPos, pos + e.deltaY)); apply();
+    if (voiceMode) nearestWord();
+  }, { passive: false });
 
   document.addEventListener("keydown", function(e){
     if (prompter.hidden) return;
     if (e.key === " ") { e.preventDefault(); toggle(); }
     else if (e.key === "Escape") close();
-    else if (e.key === "ArrowUp") { e.preventDefault(); setSpeed(st.speed + 1); }
-    else if (e.key === "ArrowDown") { e.preventDefault(); setSpeed(st.speed - 1); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); setSpeed(1); }
+    else if (e.key === "ArrowDown") { e.preventDefault(); setSpeed(-1); }
   });
   window.addEventListener("resize", function(){ if (!prompter.hidden) layout(); });
-  document.addEventListener("visibilitychange", function(){ if (document.hidden && playing) setPlaying(false); else if (!document.hidden && !prompter.hidden) lock(); });
+  document.addEventListener("visibilitychange", function(){
+    if (document.hidden && running) setRunning(false);
+    else if (!document.hidden && !prompter.hidden) lock();
+  });
 
+  renderTemplates();
   sync();
 })();
 </script>

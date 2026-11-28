@@ -28,31 +28,35 @@ h2{font-size:21px; font-weight:800; margin:28px 0 6px}
 p{margin:0 0 10px}
 .date{color:var(--muted); font-size:15px}
 a{color:var(--accent); font-weight:700}
+.topline{display:flex; align-items:center; justify-content:space-between; gap:12px}
+.langbtn{min-height:40px; padding:0 14px; border-radius:10px; border:1px solid currentColor; background:transparent; color:inherit; font:700 15px inherit; font-family:inherit; cursor:pointer}
 </style>
 </head>
 <body>
 <main>
-  <p><a href="index.html">العودة إلى الرئيسية</a></p>
-  <h1>سياسة الخصوصية</h1>
-  <p class="date">آخر تحديث: 17 نوفمبر 2026</p>
+  <p class="topline"><a href="index.html" data-i18n="back">العودة إلى الرئيسية</a><button type="button" class="langbtn" data-lang-toggle>English</button></p>
+  <h1 data-i18n="h1">سياسة الخصوصية</h1>
+  <p class="date" data-i18n="date">آخر تحديث: 28 نوفمبر 2026</p>
 
-  <h2>ما الذي نجمعه</h2>
-  <p>لا نجمع أي بيانات شخصية. لا يوجد تسجيل دخول ولا حسابات.</p>
+  <h2 data-i18n="h_c">ما الذي نجمعه</h2>
+  <p data-i18n="p_c">لا نجمع أي بيانات شخصية. لا يوجد تسجيل دخول ولا حسابات.</p>
 
-  <h2>نصوصك</h2>
-  <p>النصوص التي تكتبها أو تلصقها تُحفظ على جهازك فقط داخل مساحة التخزين في المتصفح. لا تُرسل إلى أي خادم ولا نستطيع الاطلاع عليها. إذا مسحت بيانات المتصفح تُحذف النصوص.</p>
+  <h2 data-i18n="h_t">نصوصك</h2>
+  <p data-i18n="p_t">النصوص التي تكتبها أو تلصقها تُحفظ على جهازك فقط داخل مساحة التخزين في المتصفح. لا تُرسل إلى أي خادم ولا نستطيع الاطلاع عليها. إذا مسحت بيانات المتصفح تُحذف النصوص.</p>
 
-  <h2>الخطوط</h2>
-  <p>تُحمَّل الخطوط من Google Fonts، لذلك قد يستقبل خادم Google عنوان الـIP ونوع المتصفح عند فتح الصفحة، وفق سياسة Google.</p>
+  <h2 data-i18n="h_f">الخطوط</h2>
+  <p data-i18n="p_f">تُحمَّل الخطوط من Google Fonts، لذلك قد يستقبل خادم Google عنوان الـIP ونوع المتصفح عند فتح الصفحة، وفق سياسة Google.</p>
 
-  <h2>إحصاءات الزيارات</h2>
-  <p>قد نستخدم أداة إحصاءات خفيفة تعرض أعداد الزيارات بشكل مجمّع، دون تتبع الأفراد.</p>
+  <h2 data-i18n="h_a">إحصاءات الزيارات</h2>
+  <p data-i18n="p_a">قد نستخدم أداة إحصاءات خفيفة تعرض أعداد الزيارات بشكل مجمّع، دون تتبع الأفراد.</p>
 
-  <h2>الكاميرا والميكروفون</h2>
-  <p>الموقع لا يطلب الوصول إلى الكاميرا أو الميكروفون ولا يستخدمهما.</p>
+  <h2 data-i18n="h_m">الكاميرا والميكروفون</h2>
+  <p data-i18n="p_m">الموقع لا يستخدم الكاميرا أبداً. الميكروفون يُستخدم فقط إذا اخترت بنفسك خيار «يتبع صوتك»، وبعد ما توافق على الإذن. في هذه الحالة يحوّل متصفحك صوتك إلى كلمات عبر خدمة التعرف على الكلام الخاصة بالمتصفح (مثل Google في Chrome أو Apple في Safari)، وفق سياسة تلك الشركة. نحن لا نسجل صوتك ولا نستقبله ولا نحفظه.</p>
 
-  <h2>التعديلات</h2>
-  <p>قد نحدّث هذه السياسة، ويظهر تاريخ آخر تحديث في أعلى الصفحة.</p>
+  <h2 data-i18n="h_u">التعديلات</h2>
+  <p data-i18n="p_u">قد نحدّث هذه السياسة، ويظهر تاريخ آخر تحديث في أعلى الصفحة.</p>
 </main>
+<script>window.I18N = { ar: {"_title": "سياسة الخصوصية - ملقّن", "back": "العودة إلى الرئيسية", "h1": "سياسة الخصوصية", "date": "آخر تحديث: 28 نوفمبر 2026", "h_c": "ما الذي نجمعه", "p_c": "لا نجمع أي بيانات شخصية. لا يوجد تسجيل دخول ولا حسابات.", "h_t": "نصوصك", "p_t": "النصوص التي تكتبها أو تلصقها تُحفظ على جهازك فقط داخل مساحة التخزين في المتصفح. لا تُرسل إلى أي خادم ولا نستطيع الاطلاع عليها. إذا مسحت بيانات المتصفح تُحذف النصوص.", "h_f": "الخطوط", "p_f": "تُحمَّل الخطوط من Google Fonts، لذلك قد يستقبل خادم Google عنوان الـIP ونوع المتصفح عند فتح الصفحة، وفق سياسة Google.", "h_a": "إحصاءات الزيارات", "p_a": "قد نستخدم أداة إحصاءات خفيفة تعرض أعداد الزيارات بشكل مجمّع، دون تتبع الأفراد.", "h_m": "الكاميرا والميكروفون", "p_m": "الموقع لا يستخدم الكاميرا أبداً. الميكروفون يُستخدم فقط إذا اخترت بنفسك خيار «يتبع صوتك»، وبعد ما توافق على الإذن. في هذه الحالة يحوّل متصفحك صوتك إلى كلمات عبر خدمة التعرف على الكلام الخاصة بالمتصفح (مثل Google في Chrome أو Apple في Safari)، وفق سياسة تلك الشركة. نحن لا نسجل صوتك ولا نستقبله ولا نحفظه.", "h_u": "التعديلات", "p_u": "قد نحدّث هذه السياسة، ويظهر تاريخ آخر تحديث في أعلى الصفحة."}, en: {"_title": "Privacy policy - Mulaqqin", "back": "Back to home", "h1": "Privacy policy", "date": "Last updated: 28 November 2026", "h_c": "What we collect", "p_c": "We don't collect any personal data. There are no logins and no accounts.", "h_t": "Your scripts", "p_t": "The text you type or paste is saved only on your device, in your browser's storage. It is never sent to a server and we can't see it. Clearing your browser data deletes it.", "h_f": "Fonts", "p_f": "Fonts load from Google Fonts, so Google's servers may receive your IP address and browser type when the page opens, under Google's policy.", "h_a": "Visit statistics", "p_a": "We may use a lightweight analytics tool that shows visit counts in aggregate, without tracking individuals.", "h_m": "Camera and microphone", "p_m": "The site never uses your camera. The microphone is used only if you choose the \"Follows your voice\" option yourself and grant permission. In that case your browser turns your speech into words using its own speech recognition service (such as Google in Chrome or Apple in Safari), under that company's policy. We never record, receive or store your voice.", "h_u": "Changes", "p_u": "We may update this policy. The date of the last update appears at the top of the page."} };</script>
+<script src="i18n.js"></script>
 </body>
 </html>

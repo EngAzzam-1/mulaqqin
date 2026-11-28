@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#050807">
-<meta name="description" content="ملقّن مجاني يشتغل من المتصفح: اقرأ نصك وأنت تطالع الكاميرا، مع نافذة عائمة لاجتماعات Zoom وMeet.">
+<meta name="description" data-i18n-content="desc" content="ملقّن مجاني يشتغل من المتصفح: اقرأ نصك وأنت تطالع الكاميرا، مع نافذة عائمة لاجتماعات Zoom وMeet.">
 <title>ملقّن</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -38,7 +38,8 @@ body{
   padding-left:max(18px, env(safe-area-inset-left, 0px)); padding-right:max(18px, env(safe-area-inset-right, 0px)); padding-block:0;
 }
 .wrap{max-width:980px; margin:0 auto}
-header.top{padding-top:22px; font-weight:800; font-size:22px}
+header.top{padding-top:22px; font-weight:800; font-size:22px; display:flex; align-items:center; justify-content:space-between; gap:12px}
+.langbtn{min-height:40px; padding:0 14px; border-radius:10px; border:1px solid var(--line); background:var(--surface); color:var(--fg); font:700 15px var(--font); cursor:pointer}
 .hero{display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:32px; align-items:center; padding:40px 0 28px}
 @media (max-width:760px){ .hero{grid-template-columns:minmax(0,1fr); padding-top:26px} }
 h1{font-size:clamp(34px, 6vw, 54px); line-height:1.25; font-weight:800; margin:0 0 14px; text-wrap:balance}
@@ -77,15 +78,15 @@ footer a{color:var(--accent); font-weight:700}
 </head>
 <body>
 <div class="wrap">
-  <header class="top">ملقّن</header>
+  <header class="top"><span data-i18n="name">ملقّن</span><button type="button" class="langbtn" data-lang-toggle>English</button></header>
 
   <div class="hero">
     <div>
-      <h1>اقرأ نصك وأنت تطالع الكاميرا</h1>
-      <p class="lead">ملقّن مجاني يشتغل من المتصفح، بدون تسجيل وبدون تحميل. الصق النص وينزل لحاله بالسرعة اللي تبيها.</p>
+      <h1 data-i18n="h1">اقرأ نصك وأنت تطالع الكاميرا</h1>
+      <p class="lead" data-i18n="lead">ملقّن مجاني يشتغل من المتصفح، بدون تسجيل وبدون تحميل. الصق النص وينزل لحاله بالسرعة اللي تبيها، أو خلّه يمشي مع صوتك.</p>
       <div class="btns">
-        <a class="btn" href="app.html">افتح الملقّن</a>
-        <a class="btn alt" href="meeting.html">ملقّن الاجتماعات</a>
+        <a class="btn" href="app.html" data-i18n="openApp">افتح الملقّن</a>
+        <a class="btn alt" href="meeting.html" data-i18n="openMeet">ملقّن الاجتماعات</a>
       </div>
     </div>
     <div>
@@ -93,48 +94,48 @@ footer a{color:var(--accent); font-weight:700}
         <div class="cam"></div>
         <div class="guide"></div>
         <div class="lines">
-          <div>مرحباً بالجميع، وشكراً لحضوركم.</div>
-          <div>سأعرض عليكم اليوم ملخص النتائج</div>
-          <div>وأهم الخطوات القادمة.</div>
-          <div>نبدأ على بركة الله.</div>
-          <div>مرحباً بالجميع، وشكراً لحضوركم.</div>
-          <div>سأعرض عليكم اليوم ملخص النتائج</div>
-          <div>وأهم الخطوات القادمة.</div>
-          <div>نبدأ على بركة الله.</div>
+          <div data-i18n="d1">مرحباً بالجميع، وشكراً لحضوركم.</div>
+          <div data-i18n="d2">سأعرض عليكم اليوم ملخص النتائج</div>
+          <div data-i18n="d3">وأهم الخطوات القادمة.</div>
+          <div data-i18n="d4">نبدأ على بركة الله.</div>
+          <div data-i18n="d1">مرحباً بالجميع، وشكراً لحضوركم.</div>
+          <div data-i18n="d2">سأعرض عليكم اليوم ملخص النتائج</div>
+          <div data-i18n="d3">وأهم الخطوات القادمة.</div>
+          <div data-i18n="d4">نبدأ على بركة الله.</div>
         </div>
       </div>
-      <p class="demo-cap">أول سطر قريب من عدسة الكاميرا</p>
+      <p class="demo-cap" data-i18n="demoCap">أول سطر قريب من عدسة الكاميرا</p>
     </div>
   </div>
 
   <section aria-labelledby="tools">
-    <h2 id="tools">اختر أداتك</h2>
+    <h2 id="tools" data-i18n="tools">اختر أداتك</h2>
     <div class="cards">
       <div class="card">
-        <h3>ملقّن النصوص</h3>
-        <p>للتصوير والخطابة. تتحكم بحجم الخط والسرعة، مع عدّ تنازلي قبل البدء وخيار عكس النص للزجاج العاكس. يشتغل على الجوال والآيباد واللابتوب.</p>
-        <a class="btn" href="app.html">افتح ملقّن النصوص</a>
+        <h3 data-i18n="c1t">ملقّن النصوص</h3>
+        <p data-i18n="c1p">للتصوير والخطابة. تتحكم بحجم الخط والسرعة، أو تحدد مدة القراءة، أو تخلي النص يتبع صوتك. فيه قوالب جاهزة للعروض والمقابلات والفيديوهات. يشتغل على الجوال والآيباد واللابتوب.</p>
+        <a class="btn" href="app.html" data-i18n="c1b">افتح ملقّن النصوص</a>
       </div>
       <div class="card">
-        <h3>ملقّن الاجتماعات</h3>
-        <p>نافذة عائمة تبقى فوق Zoom وMeet وTeams. حطها تحت كاميرا اللابتوب واقرأ عرضك وأنت تطالع العدسة.</p>
-        <p class="small">تحتاج Chrome أو Edge على اللابتوب. لا تشارك الشاشة كاملة أثناء الاجتماع، شارك نافذة محددة.</p>
-        <a class="btn" href="meeting.html">افتح ملقّن الاجتماعات</a>
+        <h3 data-i18n="c2t">ملقّن الاجتماعات</h3>
+        <p data-i18n="c2p">نافذة عائمة تبقى فوق Zoom وMeet وTeams. حطها تحت كاميرا اللابتوب واقرأ عرضك وأنت تطالع العدسة.</p>
+        <p class="small" data-i18n="c2s">تحتاج Chrome أو Edge على اللابتوب. لا تشارك الشاشة كاملة أثناء الاجتماع، شارك نافذة محددة.</p>
+        <a class="btn" href="meeting.html" data-i18n="c2b">افتح ملقّن الاجتماعات</a>
       </div>
     </div>
   </section>
 
   <section aria-labelledby="how">
-    <h2 id="how">كيف يشتغل</h2>
+    <h2 id="how" data-i18n="how">كيف يشتغل</h2>
     <ol class="steps">
-      <li>الصق نصك في الصفحة.</li>
-      <li>اضبط حجم الخط والسرعة على راحتك.</li>
-      <li>اضغط ابدأ وأنت تطالع الكاميرا. اضغط على الشاشة للإيقاف والتشغيل.</li>
+      <li data-i18n="s1">الصق نصك في الصفحة، أو اختر قالب جاهز.</li>
+      <li data-i18n="s2">اضبط حجم الخط والسرعة، أو حدد المدة اللي تبي تخلص فيها.</li>
+      <li data-i18n="s3">اضغط ابدأ وأنت تطالع الكاميرا. اضغط على الشاشة للإيقاف والتشغيل.</li>
     </ol>
   </section>
 
   <section>
-    <div class="install">
+    <div class="install" data-i18n-html="install">
       <strong>تثبيته كتطبيق على جوالك:</strong>
       في آيفون وآيباد افتح الموقع في Safari، اضغط زر المشاركة ثم <strong>إضافة إلى الشاشة الرئيسية</strong>. في أندرويد افتحه في Chrome، من القائمة اختر <strong>إضافة إلى الشاشة الرئيسية</strong>.
     </div>
@@ -142,18 +143,65 @@ footer a{color:var(--accent); font-weight:700}
 
   <section id="waitlist-section" hidden>
     <div class="wait">
-      <h2>تطبيق للجوال قريباً؟</h2>
-      <p>إذا تبي تطبيقاً في App Store وGoogle Play، سجّل اهتمامك ونبلغك إذا نزل.</p>
-      <a class="btn" id="waitlist-link" href="#" rel="noopener" target="_blank">سجّل اهتمامي</a>
+      <h2 data-i18n="wt">تطبيق للجوال قريباً؟</h2>
+      <p data-i18n="wp">إذا تبي تطبيقاً في App Store وGoogle Play، سجّل اهتمامك ونبلغك إذا نزل.</p>
+      <a class="btn" id="waitlist-link" href="#" rel="noopener" target="_blank" data-i18n="wb">سجّل اهتمامي</a>
     </div>
   </section>
 
   <footer>
-    <span>نصوصك تبقى على جهازك ولا تُرسل لأي مكان.</span>
-    <a href="privacy.html">سياسة الخصوصية</a>
+    <span data-i18n="privacyLine">نصوصك تبقى على جهازك ولا تُرسل لأي مكان.</span>
+    <a href="privacy.html" data-i18n="privacy">سياسة الخصوصية</a>
   </footer>
 </div>
 
+<script>
+window.I18N = {
+  ar: {
+    _title: "ملقّن", name: "ملقّن", desc: "ملقّن مجاني يشتغل من المتصفح: اقرأ نصك وأنت تطالع الكاميرا، مع نافذة عائمة لاجتماعات Zoom وMeet.",
+    h1: "اقرأ نصك وأنت تطالع الكاميرا",
+    lead: "ملقّن مجاني يشتغل من المتصفح، بدون تسجيل وبدون تحميل. الصق النص وينزل لحاله بالسرعة اللي تبيها، أو خلّه يمشي مع صوتك.",
+    openApp: "افتح الملقّن", openMeet: "ملقّن الاجتماعات",
+    d1: "مرحباً بالجميع، وشكراً لحضوركم.", d2: "سأعرض عليكم اليوم ملخص النتائج", d3: "وأهم الخطوات القادمة.", d4: "نبدأ على بركة الله.",
+    demoCap: "أول سطر قريب من عدسة الكاميرا", tools: "اختر أداتك",
+    c1t: "ملقّن النصوص",
+    c1p: "للتصوير والخطابة. تتحكم بحجم الخط والسرعة، أو تحدد مدة القراءة، أو تخلي النص يتبع صوتك. فيه قوالب جاهزة للعروض والمقابلات والفيديوهات. يشتغل على الجوال والآيباد واللابتوب.",
+    c1b: "افتح ملقّن النصوص",
+    c2t: "ملقّن الاجتماعات",
+    c2p: "نافذة عائمة تبقى فوق Zoom وMeet وTeams. حطها تحت كاميرا اللابتوب واقرأ عرضك وأنت تطالع العدسة.",
+    c2s: "تحتاج Chrome أو Edge على اللابتوب. لا تشارك الشاشة كاملة أثناء الاجتماع، شارك نافذة محددة.",
+    c2b: "افتح ملقّن الاجتماعات", how: "كيف يشتغل",
+    s1: "الصق نصك في الصفحة، أو اختر قالب جاهز.",
+    s2: "اضبط حجم الخط والسرعة، أو حدد المدة اللي تبي تخلص فيها.",
+    s3: "اضغط ابدأ وأنت تطالع الكاميرا. اضغط على الشاشة للإيقاف والتشغيل.",
+    install: "<strong>تثبيته كتطبيق على جوالك:</strong> في آيفون وآيباد افتح الموقع في Safari، اضغط زر المشاركة ثم <strong>إضافة إلى الشاشة الرئيسية</strong>. في أندرويد افتحه في Chrome، من القائمة اختر <strong>إضافة إلى الشاشة الرئيسية</strong>.",
+    wt: "تطبيق للجوال قريباً؟", wp: "إذا تبي تطبيقاً في App Store وGoogle Play، سجّل اهتمامك ونبلغك إذا نزل.", wb: "سجّل اهتمامي",
+    privacyLine: "نصوصك تبقى على جهازك ولا تُرسل لأي مكان.", privacy: "سياسة الخصوصية"
+  },
+  en: {
+    _title: "Mulaqqin: free online teleprompter", name: "Mulaqqin", desc: "A free teleprompter in your browser: read your script while looking at the camera, with a floating window for Zoom and Meet.",
+    h1: "Read your script while looking at the camera",
+    lead: "A free teleprompter that runs in your browser. No sign-up, no download. Paste your text and it scrolls at your speed, or let it follow your voice.",
+    openApp: "Open the teleprompter", openMeet: "Meeting teleprompter",
+    d1: "Hello everyone, and thank you for joining.", d2: "Today I'll share a summary of the results", d3: "and our most important next steps.", d4: "Let's get started.",
+    demoCap: "The first line sits right under the camera", tools: "Choose your tool",
+    c1t: "Script teleprompter",
+    c1p: "For filming and public speaking. Control font size and speed, set a reading time, or let the text follow your voice. Includes ready-made templates for presentations, interviews and videos. Works on phone, iPad and laptop.",
+    c1b: "Open the script teleprompter",
+    c2t: "Meeting teleprompter",
+    c2p: "A floating window that stays on top of Zoom, Meet and Teams. Place it under your laptop camera and read while looking at the lens.",
+    c2s: "Needs Chrome or Edge on a laptop. Don't share your whole screen during the meeting; share a specific window.",
+    c2b: "Open the meeting teleprompter", how: "How it works",
+    s1: "Paste your script, or pick a ready-made template.",
+    s2: "Set the font size and speed, or the time you want to finish in.",
+    s3: "Press start and look at the camera. Tap the screen to pause and resume.",
+    install: "<strong>Install it as an app on your phone:</strong> On iPhone and iPad, open the site in Safari, tap Share, then <strong>Add to Home Screen</strong>. On Android, open it in Chrome and choose <strong>Add to Home Screen</strong> from the menu.",
+    wt: "A mobile app soon?", wp: "If you'd like an app on the App Store and Google Play, register your interest and we'll tell you when it's out.", wb: "Register interest",
+    privacyLine: "Your scripts stay on your device and are never sent anywhere.", privacy: "Privacy policy"
+  }
+};
+</script>
+<script src="i18n.js"></script>
 <script>
 /* ضع رابط نموذج Google Forms هنا لتظهر خانة التسجيل. اتركه فارغاً لإخفائها. */
 var WAITLIST_URL = "";

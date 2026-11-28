@@ -30,6 +30,8 @@
 [hidden]{display:none!important}
 body{margin:0; background:var(--bg); color:var(--fg); font-family:var(--font); font-size:16px; line-height:1.6}
 .page{max-width:760px; margin:0 auto; padding:28px 20px 40px}
+.head{display:flex; align-items:center; justify-content:space-between; gap:12px}
+.langbtn{min-height:40px; padding:0 14px; border-radius:10px; border:1px solid var(--line); background:var(--surface); color:var(--fg); font:700 15px var(--font); cursor:pointer}
 h1{font-size:32px; font-weight:800; margin:0 0 4px}
 .sub{margin:0 0 20px; color:var(--muted); text-wrap:balance}
 label.cap{display:block; font-weight:700; margin-bottom:6px}
@@ -65,34 +67,34 @@ select{min-height:40px; padding:0 10px; font:16px var(--font); color:var(--fg); 
 </head>
 <body>
 <div class="page">
-  <h1>ملقّن الاجتماعات</h1>
-  <p class="sub">نافذة عائمة فوق كل البرامج. حطها تحت كاميرا اللابتوب واقرأ وأنت تطالع العدسة.</p>
+  <div class="head"><h1 data-i18n="h1">ملقّن الاجتماعات</h1><button type="button" class="langbtn" data-lang-toggle>English</button></div>
+  <p class="sub" data-i18n="sub">نافذة عائمة فوق كل البرامج. حطها تحت كاميرا اللابتوب واقرأ وأنت تطالع العدسة.</p>
 
-  <label class="cap" for="text">النص</label>
-  <textarea id="text" dir="auto" spellcheck="false" placeholder="اكتب أو الصق النص هنا"></textarea>
+  <label class="cap" for="text" data-i18n="textLabel">النص</label>
+  <textarea id="text" dir="auto" spellcheck="false" data-i18n-ph="textPh" placeholder="اكتب أو الصق النص هنا"></textarea>
   <div class="meta"><span id="words"></span><span id="mins"></span></div>
 
-  <section class="settings" aria-label="الإعدادات">
-    <div class="row"><label for="size">حجم الخط</label><input id="size" type="range" min="18" max="80" step="1"><span class="val" id="sizeV"></span></div>
-    <div class="row"><label for="speed">السرعة</label><input id="speed" type="range" min="1" max="12" step="1"><span class="val" id="speedV"></span></div>
-    <div class="row"><label for="winSel">حجم النافذة</label>
+  <section class="settings" data-i18n-aria="settings" aria-label="الإعدادات">
+    <div class="row"><label for="size" data-i18n="size">حجم الخط</label><input id="size" type="range" min="18" max="80" step="1"><span class="val" id="sizeV"></span></div>
+    <div class="row"><label for="speed" data-i18n="speed">السرعة</label><input id="speed" type="range" min="1" max="12" step="1"><span class="val" id="speedV"></span></div>
+    <div class="row"><label for="winSel" data-i18n="win">حجم النافذة</label>
       <select id="winSel">
-        <option value="strip">شريط عريض (يناسب تحت الكاميرا)</option>
-        <option value="mid">متوسطة</option>
-        <option value="big">كبيرة</option>
+        <option value="strip" data-i18n="wStrip">شريط عريض (يناسب تحت الكاميرا)</option>
+        <option value="mid" data-i18n="wMid">متوسطة</option>
+        <option value="big" data-i18n="wBig">كبيرة</option>
       </select>
     </div>
   </section>
 
   <p class="note" id="support" hidden></p>
-  <button class="start" id="open" type="button">افتح النافذة العائمة</button>
+  <button class="start" id="open" type="button" data-i18n="open">افتح النافذة العائمة</button>
   <p class="status" id="status" role="status"></p>
 
   <ol class="tips">
-    <li>اسحب النافذة وحطها تحت عدسة الكاميرا مباشرة. تقدر تصغّرها أو تكبّرها من حوافها.</li>
-    <li><strong>لا تشارك الشاشة كاملة في الاجتماع.</strong> شارك نافذة أو تبويباً محدداً، وإلا الحضور يشوفون النص.</li>
-    <li>اضغط على النص للإيقاف والتشغيل. حرّك الماوس فوق النافذة لتظهر الأزرار.</li>
-    <li>اختصارات داخل النافذة: مسافة للإيقاف، سهم لأعلى وأسفل للسرعة، علامة + و− للخط، وR للإعادة من البداية.</li>
+    <li data-i18n-html="tip1">اسحب النافذة وحطها تحت عدسة الكاميرا مباشرة. تقدر تصغّرها أو تكبّرها من حوافها.</li>
+    <li data-i18n-html="tip2"><strong>لا تشارك الشاشة كاملة في الاجتماع.</strong> شارك نافذة أو تبويباً محدداً، وإلا الحضور يشوفون النص.</li>
+    <li data-i18n-html="tip3">اضغط على النص للإيقاف والتشغيل. حرّك الماوس فوق النافذة لتظهر الأزرار.</li>
+    <li data-i18n-html="tip4">اختصارات داخل النافذة: مسافة للإيقاف، سهم لأعلى وأسفل للسرعة، علامة + و− للخط، وR للإعادة من البداية.</li>
   </ol>
 </div>
 
@@ -104,22 +106,64 @@ select{min-height:40px; padding:0 10px; font:16px var(--font); color:var(--fg); 
     </div>
     <div class="prog" id="prog"></div>
     <div class="bar" id="bar">
-      <button type="button" class="play" id="pPlay">تشغيل</button>
-      <button type="button" id="pRestart">من البداية</button>
-      <button type="button" id="pSmall" aria-label="تصغير الخط">أ−</button>
-      <button type="button" id="pBig" aria-label="تكبير الخط">أ+</button>
-      <div class="lvl"><button type="button" id="pSlow" aria-label="أبطأ">−</button><span id="pLvl"></span><button type="button" id="pFast" aria-label="أسرع">+</button></div>
-      <button type="button" id="pClose">إغلاق</button>
+      <button type="button" class="play" id="pPlay" data-i18n="play">تشغيل</button>
+      <button type="button" id="pRestart" data-i18n="restart">من البداية</button>
+      <button type="button" id="pSmall" data-i18n-aria="smaller" aria-label="تصغير الخط" data-i18n="aMinus">أ−</button>
+      <button type="button" id="pBig" data-i18n-aria="bigger" aria-label="تكبير الخط" data-i18n="aPlus">أ+</button>
+      <div class="lvl"><button type="button" id="pSlow" data-i18n-aria="slower" aria-label="أبطأ">−</button><span id="pLvl"></span><button type="button" id="pFast" data-i18n-aria="faster" aria-label="أسرع">+</button></div>
+      <button type="button" id="pClose" data-i18n="close">إغلاق</button>
     </div>
   </div>
 </div>
 
 <script>
+window.I18N = {
+  ar: {
+    _title: "ملقّن الاجتماعات", name: "ملقّن", h1: "ملقّن الاجتماعات",
+    sub: "نافذة عائمة فوق كل البرامج. حطها تحت كاميرا اللابتوب واقرأ وأنت تطالع العدسة.",
+    textLabel: "النص", textPh: "اكتب أو الصق النص هنا", settings: "الإعدادات",
+    size: "حجم الخط", speed: "السرعة", win: "حجم النافذة",
+    wStrip: "شريط عريض (يناسب تحت الكاميرا)", wMid: "متوسطة", wBig: "كبيرة",
+    open: "افتح النافذة العائمة", closeWin: "أغلق النافذة العائمة",
+    opened: "النافذة مفتوحة. اضغط على النص داخلها لبدء التمرير.",
+    blocked: "المتصفح منع فتح النافذة. اسمح بالنوافذ المنبثقة لهذه الصفحة وجرّب مرة ثانية.",
+    noPip: "متصفحك لا يدعم النافذة العائمة الحقيقية. تحتاج Chrome أو Edge (الإصدار 116 أو أحدث). سأفتح نافذة عادية بدلاً منها، وهذي ما تبقى فوق البرامج الثانية.",
+    play: "تشغيل", pause: "إيقاف", done: "انتهى", restart: "من البداية", close: "إغلاق",
+    smaller: "تصغير الخط", bigger: "تكبير الخط", aMinus: "أ−", aPlus: "أ+", slower: "أبطأ", faster: "أسرع",
+    words: "{n} كلمة", lessMin: "أقل من دقيقة", aboutMin: "حوالي {n} دقيقة", empty: "اكتب نصاً أولاً.",
+    tip1: "اسحب النافذة وحطها تحت عدسة الكاميرا مباشرة. تقدر تصغّرها أو تكبّرها من حوافها.",
+    tip2: "<strong>لا تشارك الشاشة كاملة في الاجتماع.</strong> شارك نافذة أو تبويباً محدداً، وإلا الحضور يشوفون النص.",
+    tip3: "اضغط على النص للإيقاف والتشغيل. حرّك الماوس فوق النافذة لتظهر الأزرار.",
+    tip4: "اختصارات داخل النافذة: مسافة للإيقاف، سهم لأعلى وأسفل للسرعة، علامة + و− للخط، وR للإعادة من البداية."
+  },
+  en: {
+    _title: "Mulaqqin meeting teleprompter", name: "Mulaqqin", h1: "Meeting teleprompter",
+    sub: "A floating window above all your apps. Place it under your laptop camera and read while looking at the lens.",
+    textLabel: "Script", textPh: "Type or paste your script here", settings: "Settings",
+    size: "Font size", speed: "Speed", win: "Window size",
+    wStrip: "Wide strip (fits under the camera)", wMid: "Medium", wBig: "Large",
+    open: "Open floating window", closeWin: "Close floating window",
+    opened: "The window is open. Click the text inside it to start scrolling.",
+    blocked: "The browser blocked the window. Allow pop-ups for this page and try again.",
+    noPip: "Your browser doesn't support a true floating window. You need Chrome or Edge (version 116 or later). I'll open a normal window instead, which won't stay on top of other apps.",
+    play: "Play", pause: "Pause", done: "Done", restart: "Restart", close: "Close",
+    smaller: "Smaller text", bigger: "Bigger text", aMinus: "A−", aPlus: "A+", slower: "Slower", faster: "Faster",
+    words: "{n} words", lessMin: "under a minute", aboutMin: "about {n} min", empty: "Type some text first.",
+    tip1: "Drag the window right under your camera lens. You can resize it from its edges.",
+    tip2: "<strong>Don't share your whole screen in the meeting.</strong> Share a specific window or tab, or attendees will see your script.",
+    tip3: "Click the text to pause and resume. Move the mouse over the window to show the buttons.",
+    tip4: "Shortcuts inside the window: Space to pause, Up and Down arrows for speed, + and − for font size, and R to restart."
+  }
+};
+</script>
+<script src="i18n.js"></script>
+<script>
 (function(){
   var SAMPLE = "مرحباً بالجميع، وشكراً لحضوركم.\n\nسأعرض عليكم اليوم ملخص النتائج وأهم الخطوات القادمة.\n\nبعد العرض سأفتح المجال لأسئلتكم، وأرحب بأي ملاحظة.\n\nنبدأ على بركة الله.";
   var KEY = "meeting-prompter-v1";
   var SIZES = { strip: [680, 170], mid: [520, 260], big: [760, 340] };
-  var st = { text: SAMPLE, size: 30, speed: 5, win: "strip" };
+  var SAMPLE_EN = "Hello everyone, and thank you for joining.\n\nToday I'll share a summary of the results and our most important next steps.\n\nAfter the presentation I'll open the floor for your questions, and any feedback is welcome.\n\nLet's get started.";
+  var st = { text: L.lang === "en" ? SAMPLE_EN : SAMPLE, size: 30, speed: 5, win: "strip" };
   try { var sv = JSON.parse(localStorage.getItem(KEY) || "null"); if (sv && typeof sv === "object") { for (var k in st) if (k in sv) st[k] = sv[k]; } } catch (e) {}
   function save(){ try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
   function $(id){ return document.getElementById(id); }
@@ -138,15 +182,15 @@ select{min-height:40px; padding:0 10px; font:16px var(--font); color:var(--fg); 
   }
   function stats(){
     var w = st.text.trim() ? st.text.trim().split(/\s+/).length : 0;
-    $("words").textContent = w + " كلمة";
+    $("words").textContent = L.t("words").replace("{n}", w);
     var m = w / 130;
-    $("mins").textContent = w === 0 ? "" : (m < 1 ? "أقل من دقيقة" : "حوالي " + Math.round(m) + " دقيقة");
+    $("mins").textContent = w === 0 ? "" : (m < 1 ? L.t("lessMin") : L.t("aboutMin").replace("{n}", Math.round(m)));
   }
-  function setCopy(){ copy.textContent = st.text.trim() ? st.text : "اكتب نصاً أولاً."; }
+  function setCopy(){ copy.textContent = st.text.trim() ? st.text : L.t("empty"); }
 
   if (!("documentPictureInPicture" in window)) {
     supportEl.hidden = false;
-    supportEl.textContent = "متصفحك لا يدعم النافذة العائمة الحقيقية. تحتاج Chrome أو Edge (الإصدار 116 أو أحدث). سأفتح نافذة عادية بدلاً منها، وهذي ما تبقى فوق البرامج الثانية.";
+    supportEl.setAttribute("data-i18n", "noPip"); supportEl.textContent = L.t("noPip");
   }
 
   function pxPerSec(){ return st.speed * st.size * 0.11; }
@@ -169,7 +213,7 @@ select{min-height:40px; padding:0 10px; font:16px var(--font); color:var(--fg); 
   }
   function setPlaying(on){
     playing = on;
-    pPlay.textContent = on ? "إيقاف" : (pos >= maxPos && maxPos > 0 ? "انتهى" : "تشغيل");
+    pPlay.textContent = on ? L.t("pause") : (pos >= maxPos && maxPos > 0 ? L.t("done") : L.t("play"));
     host.cancelAnimationFrame(raf);
     if (on) { last = host.performance.now(); raf = host.requestAnimationFrame(tick); }
   }
@@ -220,14 +264,14 @@ select{min-height:40px; padding:0 10px; font:16px var(--font); color:var(--fg); 
     if (!win) {
       try { win = window.open("", "multaqqin_prompter", "popup=yes,width=" + dim[0] + ",height=" + dim[1]); } catch (e) { win = null; }
     }
-    if (!win) { statusEl.textContent = "المتصفح منع فتح النافذة. اسمح بالنوافذ المنبثقة لهذه الصفحة وجرّب مرة ثانية."; return; }
+    if (!win) { statusEl.textContent = L.t("blocked"); return; }
 
     setPlaying(false);
     host = win;
     var d = win.document;
-    d.documentElement.lang = "ar";
-    d.documentElement.dir = "rtl";
-    d.title = "ملقّن";
+    d.documentElement.lang = L.lang;
+    d.documentElement.dir = L.lang === "ar" ? "rtl" : "ltr";
+    d.title = L.t("name");
     Array.prototype.forEach.call(document.querySelectorAll('link[rel="stylesheet"], style'), function(n){ d.head.appendChild(n.cloneNode(true)); });
     d.body.style.margin = "0";
     d.body.style.background = "#050807";
@@ -239,8 +283,8 @@ select{min-height:40px; padding:0 10px; font:16px var(--font); color:var(--fg); 
     win.addEventListener("resize", layout);
     d.addEventListener("keydown", onKey);
     d.addEventListener("pointermove", showBar);
-    openBtn.textContent = "أغلق النافذة العائمة";
-    statusEl.textContent = "النافذة مفتوحة. اضغط على النص داخلها لبدء التمرير.";
+    openBtn.textContent = L.t("closeWin");
+    statusEl.textContent = L.t("opened");
     showBar();
   }
   function closeFloat(){
@@ -250,7 +294,7 @@ select{min-height:40px; padding:0 10px; font:16px var(--font); color:var(--fg); 
     host = window;
     try { holder.appendChild(prompter); } catch (e) {}
     try { w.close(); } catch (e) {}
-    openBtn.textContent = "افتح النافذة العائمة";
+    openBtn.textContent = L.t("open");
     statusEl.textContent = "";
   }
 
@@ -287,6 +331,12 @@ select{min-height:40px; padding:0 10px; font:16px var(--font); color:var(--fg); 
   stage.addEventListener("wheel", function(e){ e.preventDefault(); pos = Math.max(0, Math.min(maxPos, pos + e.deltaY)); apply(); }, { passive: false });
 
   window.addEventListener("pagehide", function(){ closeFloat(); });
+  document.addEventListener("langchange", function(){
+    if (st.text === SAMPLE || st.text === SAMPLE_EN) { st.text = L.lang === "en" ? SAMPLE_EN : SAMPLE; text.value = st.text; save(); setCopy(); }
+    stats();
+    openBtn.textContent = host === window ? L.t("open") : L.t("closeWin");
+    pPlay.textContent = playing ? L.t("pause") : L.t("play");
+  });
   setCopy();
   sync();
 })();

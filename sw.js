@@ -1,5 +1,5 @@
-const CACHE = "multaqqin-site-v6";
-const SHELL = ["./", "index.html", "app.html", "meeting.html", "privacy.html", "i18n.js", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
+const CACHE = "multaqqin-site-v7";
+const SHELL = ["./", "index.html", "app.html", "meeting.html", "privacy.html", "i18n.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "favicon.ico"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
